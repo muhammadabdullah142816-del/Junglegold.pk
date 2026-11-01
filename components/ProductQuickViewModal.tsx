@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import type { Product } from "@/types/database";
+import LeopardsCalculator from "./LeopardsCalculator";
+import type { ShippingCalculationResult } from "@/lib/leopards";
 
 interface ProductQuickViewModalProps {
   product: Product | null;
@@ -28,6 +30,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [shippingCalc, setShippingCalc] = useState<ShippingCalculationResult | null>(null);
   const { add, openDrawer } = useCart();
 
   if (!product) return null;
@@ -60,13 +63,22 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
 
   function handleDirectWhatsApp() {
     if (!currentVariant) return;
+
+    const shippingText = shippingCalc
+      ? `City: ${shippingCalc.destinationCity} (${shippingCalc.zone.zoneCode})\n` +
+        `Shipping (${shippingCalc.serviceType}): Rs. ${shippingCalc.shippingCharge.toLocaleString()} (${shippingCalc.estimatedDays})\n` +
+        (shippingCalc.isCOD ? `COD Handling: Rs. ${shippingCalc.codFee.toLocaleString()}\n` : "") +
+        `*Grand Total: Rs. ${shippingCalc.grandTotal.toLocaleString()}*\n\n`
+      : "";
+
     const msg = encodeURIComponent(
       `🍯 *Order Inquiry — Jungle Gold*\n` +
       `Product: ${product!.title}\n` +
       `Size: ${currentVariant.size}\n` +
       `Quantity: ${quantity}\n` +
-      `Price: Rs. ${(currentVariant.price * quantity).toLocaleString()}\n\n` +
-      `I want to confirm this order via Cash on Delivery!`
+      `Subtotal: Rs. ${(currentVariant.price * quantity).toLocaleString()}\n` +
+      shippingText +
+      `I want to confirm this order via Leopards Cash on Delivery!`
     );
     window.open(`https://api.whatsapp.com/send?phone=${wa}&text=${msg}`, "_blank");
   }
@@ -187,7 +199,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                 </div>
                 <div className="flex items-center gap-1.5 sm:gap-2">
                   <Truck className="text-gold flex-shrink-0" size={16} />
-                  <span>Free COD Nationwide</span>
+                  <span>Leopards COD Nationwide</span>
                 </div>
               </div>
             </div>
@@ -259,7 +271,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                   <div className="inline-flex items-center bg-white/5 border border-gold/20 rounded-xl overflow-hidden p-1">
                     <button
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="w-10 h-10 flex items-center justify-center text-lg font-bold hover:bg-gold/20 text-cream rounded-lg transition-colors"
+                      className="w-10 h-10 flex items-center justify-center text-lg font-bold hover:bg-gold/20 text-cream rounded-lg transition-colors cursor-pointer"
                     >
                       -
                     </button>
@@ -268,11 +280,21 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                     </span>
                     <button
                       onClick={() => setQuantity((q) => q + 1)}
-                      className="w-10 h-10 flex items-center justify-center text-lg font-bold hover:bg-gold/20 text-cream rounded-lg transition-colors"
+                      className="w-10 h-10 flex items-center justify-center text-lg font-bold hover:bg-gold/20 text-cream rounded-lg transition-colors cursor-pointer"
                     >
                       +
                     </button>
                   </div>
+                </div>
+
+                {/* Real-time Leopards Courier Shipping Calculator */}
+                <div className="mb-6">
+                  <LeopardsCalculator
+                    productPrice={currentVariant?.price || 0}
+                    quantity={quantity}
+                    sizeString={currentVariant?.size || "500g"}
+                    onCalculationChange={setShippingCalc}
+                  />
                 </div>
               </div>
 

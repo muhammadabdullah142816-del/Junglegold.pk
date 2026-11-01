@@ -29,7 +29,7 @@ export default function StickyMobileBar() {
         <div className="flex flex-col">
           <span className="text-gold font-serif text-sm font-bold leading-tight">Jungle Gold Honey</span>
           <span className="text-cream/70 text-[11px] flex items-center gap-1 font-medium mt-0.5">
-            <span>🚚</span> Free COD Nationwide
+            <span>🐆</span> Leopards COD Nationwide
           </span>
         </div>
 

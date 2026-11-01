@@ -205,6 +205,9 @@ export function updateLocalOrderStatus(id: string, status: Order["status"]) {
 
 // ─── Order Creation (Public Storefront) ──────────────────────────────────────
 
+/** Leopards Courier standard COD delivery charges across Pakistan */
+export const LEOPARDS_DELIVERY_CHARGE = 250;
+
 export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
   const cleanPayload = {
     customer_name: sanitize(payload.customer_name),
@@ -212,7 +215,7 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
     city: sanitize(payload.city),
     address: sanitize(payload.address),
     items: payload.items,
-    total_amount: 0,
+    total_amount: Number(payload.total_amount) || 0,
   };
 
   if (!cleanPayload.customer_name || !cleanPayload.city || !cleanPayload.address) {
@@ -228,11 +231,12 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
   }
 
   if (isPlaceholderConfig()) {
+    const itemsTotal = cleanPayload.items.reduce((s, i) => s + i.price * i.quantity, 0);
     const newOrder: Order = {
       id: "ord-" + Date.now(),
       order_number: Math.floor(1000 + Math.random() * 9000),
       ...cleanPayload,
-      total_amount: cleanPayload.items.reduce((s, i) => s + i.price * i.quantity, 0),
+      total_amount: cleanPayload.total_amount > 0 ? cleanPayload.total_amount : itemsTotal + LEOPARDS_DELIVERY_CHARGE,
       status: "Pending",
       created_at: new Date().toISOString(),
     };
@@ -244,27 +248,29 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
     .from("products")
     .select("id, title, variants");
 
+  let verifiedItemsTotal = 0;
   if (productErr || !products || products.length === 0) {
     // If Supabase products table is empty, fall back to local mock products for total calculation
-    let verifiedTotal = 0;
     for (const item of cleanPayload.items) {
       const product = localProductsStore.find((p) => p.id === item.id) || localProductsStore[0];
       const variant = product?.variants?.find((v) => v.size === item.size) || product?.variants?.[0];
-      verifiedTotal += (variant?.price || item.price) * item.quantity;
+      verifiedItemsTotal += (variant?.price || item.price) * item.quantity;
     }
-    cleanPayload.total_amount = verifiedTotal;
   } else {
-    let verifiedTotal = 0;
     for (const item of cleanPayload.items) {
       const product = products.find((p) => p.id === item.id);
       if (product) {
         const variant = product.variants?.find((v: { size: string; price: number; in_stock: boolean }) => v.size === item.size);
-        verifiedTotal += (variant?.price || item.price) * item.quantity;
+        verifiedItemsTotal += (variant?.price || item.price) * item.quantity;
       } else {
-        verifiedTotal += item.price * item.quantity;
+        verifiedItemsTotal += item.price * item.quantity;
       }
     }
-    cleanPayload.total_amount = verifiedTotal;
+  }
+
+  // Preserve the client's dynamically computed shipping & COD fee if provided, otherwise fallback
+  if (!cleanPayload.total_amount || cleanPayload.total_amount < verifiedItemsTotal) {
+    cleanPayload.total_amount = verifiedItemsTotal + LEOPARDS_DELIVERY_CHARGE;
   }
 
   const { data, error } = await supabase

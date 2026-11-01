@@ -185,7 +185,7 @@ export default function HoneyInPakistanGuide() {
 
           {/* COD Note */}
           <div className="mt-5 flex flex-wrap items-center gap-3 text-[11px] sm:text-xs text-cream/55">
-            <span className="flex items-center gap-1.5"><Truck size={13} className="text-gold" /> Free Cash on Delivery Nationwide</span>
+            <span className="flex items-center gap-1.5"><Truck size={13} className="text-gold" /> Leopards Cash on Delivery Nationwide (Rs. 250)</span>
             <span className="text-gold/30">|</span>
             <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-gold" /> Rs. 50,000 Purity Guarantee</span>
             <span className="text-gold/30">|</span>
