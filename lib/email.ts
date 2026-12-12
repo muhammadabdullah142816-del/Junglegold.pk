@@ -290,8 +290,10 @@ export async function sendOrderNotificationEmail(order: Order): Promise<OrderEma
     }
   }
 
-  const smtpEmail = process.env.SMTP_EMAIL || process.env.GMAIL_USER;
-  const smtpPass = process.env.SMTP_APP_PASSWORD || process.env.GMAIL_APP_PASSWORD;
+  const smtpEmail = (process.env.SMTP_EMAIL || process.env.GMAIL_USER || "").replace(/^["']|["']$/g, "").trim();
+  const smtpPass = (process.env.SMTP_APP_PASSWORD || process.env.GMAIL_APP_PASSWORD || "")
+    .replace(/^["']|["']$/g, "")
+    .replace(/\s+/g, "");
 
   if (isConfiguredSecret(smtpEmail) && isConfiguredSecret(smtpPass)) {
     try {
@@ -301,22 +303,30 @@ export async function sendOrderNotificationEmail(order: Order): Promise<OrderEma
               host: process.env.SMTP_HOST.trim(),
               port: Number(process.env.SMTP_PORT || 465),
               secure: process.env.SMTP_SECURE !== "false",
+              connectionTimeout: 10000,
+              greetingTimeout: 10000,
+              socketTimeout: 10000,
               auth: {
-                user: smtpEmail.trim(),
-                pass: smtpPass.trim(),
+                user: smtpEmail,
+                pass: smtpPass,
               },
             }
           : {
-              service: "gmail",
+              host: "smtp.gmail.com",
+              port: 465,
+              secure: true,
+              connectionTimeout: 10000,
+              greetingTimeout: 10000,
+              socketTimeout: 10000,
               auth: {
-                user: smtpEmail.trim(),
-                pass: smtpPass.trim(),
+                user: smtpEmail,
+                pass: smtpPass,
               },
             }
       );
 
       const info = await transporter.sendMail({
-        from: `"Jungle Gold Orders" <${smtpEmail.trim()}>`,
+        from: `"Jungle Gold Orders" <${smtpEmail}>`,
         to: recipients.join(", "),
         subject,
         text,

@@ -57,7 +57,13 @@ export async function POST(request: Request) {
     const emailResult = await notifyWithTimeout(order);
 
     return NextResponse.json(
-      { success: true, order, emailNotified: emailResult.sent },
+      {
+        success: true,
+        order,
+        emailNotified: emailResult.sent,
+        emailProvider: emailResult.provider,
+        emailReason: emailResult.sent ? undefined : emailResult.reason,
+      },
       { status: 201 }
     );
   } catch (error: unknown) {
