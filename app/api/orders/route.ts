@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createOrder } from "@/lib/api";
 import { sendOrderNotificationEmail, type OrderEmailResult } from "@/lib/email";
 
-const EMAIL_TIMEOUT_MS = 6000;
+const EMAIL_TIMEOUT_MS = 12000;
 const ORDER_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_ORDERS_PER_WINDOW = 10;
 const orderRateLimiter = new Map<string, { count: number; resetAt: number }>();
