@@ -61,8 +61,6 @@ export async function POST(request: Request) {
         success: true,
         order,
         emailNotified: emailResult.sent,
-        emailProvider: emailResult.provider,
-        emailReason: emailResult.sent ? undefined : emailResult.reason,
       },
       { status: 201 }
     );

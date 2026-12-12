@@ -35,12 +35,14 @@ function isConfiguredSecret(val?: string): val is string {
   return !lower.includes("your_") && !lower.includes("placeholder") && !lower.includes("change-me");
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function getRecipientEmails(): string[] {
-  const raw = process.env.ADMIN_NOTIFICATION_EMAIL || DEFAULT_ADMIN_EMAIL;
+  const raw = (process.env.ADMIN_NOTIFICATION_EMAIL || DEFAULT_ADMIN_EMAIL).replace(/^["']|["']$/g, "");
   const parsed = raw
     .split(",")
-    .map((e) => e.trim())
-    .filter(Boolean);
+    .map((e) => e.replace(/^["'\s]+|["'\s]+$/g, ""))
+    .filter((e) => EMAIL_REGEX.test(e));
   return parsed.length > 0 ? parsed : [DEFAULT_ADMIN_EMAIL];
 }
 
