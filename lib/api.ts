@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import type { Order, Product, ProductVariant, CreateOrderPayload, Operator, LegacyMilestone } from "@/types/database";
 
@@ -140,20 +141,7 @@ const MOCK_LEGACY: LegacyMilestone[] = [
   },
 ];
 
-const MOCK_ORDERS: Order[] = [
-  {
-    id: "ord-1001",
-    order_number: 1001,
-    customer_name: "Ali Hassan",
-    phone: "03001234567",
-    city: "Lahore",
-    address: "Gulberg III, Block B, House 12",
-    items: [{ id: "prod-sidr-01", title: "Raw Wild Sidr (Beri) Honey", size: "200ml", price: 2200, quantity: 2 }],
-    total_amount: 4400,
-    status: "Pending",
-    created_at: new Date().toISOString(),
-  },
-];
+const MOCK_ORDERS: Order[] = [];
 
 // In-memory caches for newly created items during local testing without live DB
 let localProductsStore: Product[] = [...MOCK_PRODUCTS];
@@ -208,35 +196,73 @@ export function updateLocalOrderStatus(id: string, status: Order["status"]) {
 /** Leopards Courier standard COD delivery charges across Pakistan */
 export const LEOPARDS_DELIVERY_CHARGE = 250;
 
+function getServerWriteClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (typeof window === "undefined" && url && serviceKey && !serviceKey.includes("placeholder")) {
+    return createClient(url, serviceKey, { auth: { persistSession: false } });
+  }
+  return supabase;
+}
+
 export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
   const cleanPayload = {
-    customer_name: sanitize(payload.customer_name),
-    phone: payload.phone.replace(/\s/g, ""),
-    city: sanitize(payload.city),
-    address: sanitize(payload.address),
-    items: payload.items,
+    customer_name: sanitize(String(payload.customer_name || "")),
+    phone: String(payload.phone || "").replace(/\s/g, ""),
+    city: sanitize(String(payload.city || "")),
+    address: sanitize(String(payload.address || "")),
+    items: Array.isArray(payload.items) ? payload.items : [],
     total_amount: Number(payload.total_amount) || 0,
   };
 
-  if (!cleanPayload.customer_name || !cleanPayload.city || !cleanPayload.address) {
-    throw new Error("Missing required fields: name, city, address");
+  if (
+    !cleanPayload.customer_name ||
+    cleanPayload.customer_name.length > 120 ||
+    !cleanPayload.city ||
+    cleanPayload.city.length > 80 ||
+    !cleanPayload.address ||
+    cleanPayload.address.length > 400
+  ) {
+    throw new Error("Invalid or missing customer delivery fields.");
   }
 
   if (!PK_PHONE_REGEX.test(cleanPayload.phone)) {
     throw new Error("Invalid phone number format. Use 03XXXXXXXXX or +923XXXXXXXXX");
   }
 
-  if (!cleanPayload.items || cleanPayload.items.length === 0) {
-    throw new Error("Cart is empty");
+  if (cleanPayload.items.length === 0 || cleanPayload.items.length > 25) {
+    throw new Error("Cart must contain between 1 and 25 line items.");
   }
 
+  for (const item of cleanPayload.items) {
+    if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) {
+      throw new Error("Invalid item quantity.");
+    }
+  }
+
+  const dbClient = getServerWriteClient();
+
   if (isPlaceholderConfig()) {
-    const itemsTotal = cleanPayload.items.reduce((s, i) => s + i.price * i.quantity, 0);
+    let verifiedItemsTotal = 0;
+    const verifiedItems = cleanPayload.items.map((item) => {
+      const product = localProductsStore.find((p) => p.id === item.id);
+      const variant = product?.variants?.find((v) => v.size === item.size);
+      if (!product || !variant || !variant.in_stock) {
+        throw new Error(`Product "${sanitize(item.title || "Item")}" (${sanitize(item.size || "")}) is unavailable.`);
+      }
+      verifiedItemsTotal += variant.price * item.quantity;
+      return { ...item, title: product.title, price: variant.price };
+    });
+
     const newOrder: Order = {
       id: "ord-" + Date.now(),
       order_number: Math.floor(1000 + Math.random() * 9000),
       ...cleanPayload,
-      total_amount: cleanPayload.total_amount > 0 ? cleanPayload.total_amount : itemsTotal + LEOPARDS_DELIVERY_CHARGE,
+      items: verifiedItems,
+      total_amount:
+        cleanPayload.total_amount >= verifiedItemsTotal
+          ? cleanPayload.total_amount
+          : verifiedItemsTotal + LEOPARDS_DELIVERY_CHARGE,
       status: "Pending",
       created_at: new Date().toISOString(),
     };
@@ -244,36 +270,40 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
     return newOrder;
   }
 
-  const { data: products, error: productErr } = await supabase
+  const { data: products, error: productErr } = await dbClient
     .from("products")
     .select("id, title, variants");
 
-  let verifiedItemsTotal = 0;
-  if (productErr || !products || products.length === 0) {
-    // If Supabase products table is empty, fall back to local mock products for total calculation
-    for (const item of cleanPayload.items) {
-      const product = localProductsStore.find((p) => p.id === item.id) || localProductsStore[0];
-      const variant = product?.variants?.find((v) => v.size === item.size) || product?.variants?.[0];
-      verifiedItemsTotal += (variant?.price || item.price) * item.quantity;
-    }
-  } else {
-    for (const item of cleanPayload.items) {
-      const product = products.find((p) => p.id === item.id);
-      if (product) {
-        const variant = product.variants?.find((v: { size: string; price: number; in_stock: boolean }) => v.size === item.size);
-        verifiedItemsTotal += (variant?.price || item.price) * item.quantity;
-      } else {
-        verifiedItemsTotal += item.price * item.quantity;
-      }
-    }
-  }
+  const catalog = !productErr && products && products.length > 0 ? products : localProductsStore;
 
-  // Preserve the client's dynamically computed shipping & COD fee if provided, otherwise fallback
+  let verifiedItemsTotal = 0;
+  const verifiedItems = cleanPayload.items.map((item) => {
+    const product = catalog.find((p) => p.id === item.id);
+    const variant = product?.variants?.find(
+      (v: { size: string; price: number; in_stock: boolean }) => v.size === item.size
+    );
+    if (!product || !variant) {
+      throw new Error("One or more items in your cart are no longer available. Please refresh the page.");
+    }
+    if (!variant.in_stock) {
+      throw new Error(`${product.title} (${variant.size}) is currently out of stock.`);
+    }
+    verifiedItemsTotal += Number(variant.price) * item.quantity;
+    return {
+      ...item,
+      title: product.title,
+      price: Number(variant.price),
+    };
+  });
+
+  cleanPayload.items = verifiedItems;
+
+  // Enforce server-verified item subtotal + courier charge floor
   if (!cleanPayload.total_amount || cleanPayload.total_amount < verifiedItemsTotal) {
     cleanPayload.total_amount = verifiedItemsTotal + LEOPARDS_DELIVERY_CHARGE;
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await dbClient
     .from("orders")
     .insert({ ...cleanPayload, status: "Pending" })
     .select()
@@ -297,12 +327,12 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
 
 // ─── Resilience & Timeout Helper ───────────────────────────────────────────
 
-/** Enforce maximum timeout on remote DB queries so user experience never lags or freezes */
-async function withTimeout<T>(fn: () => Promise<T | null>, ms = 2500, fallback: T): Promise<T> {
-  let timeoutId: ReturnType<typeof setTimeout>;
+/** Enforce maximum timeout on remote DB queries so user experience never hangs indefinitely */
+async function withTimeout<T>(fn: () => Promise<T | null>, ms = 8000, fallback: T): Promise<T> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
   const timeoutPromise = new Promise<T>((resolve) => {
     timeoutId = setTimeout(() => {
-      console.warn(`[JungleGold Resilient DB] Remote DB query timed out after ${ms}ms, using instant cached fallback.`);
+      console.warn(`[JungleGold Resilient DB] Remote DB query timed out after ${ms}ms, using cached fallback.`);
       resolve(fallback);
     }, ms);
   });
@@ -310,120 +340,70 @@ async function withTimeout<T>(fn: () => Promise<T | null>, ms = 2500, fallback: 
   return Promise.race([
     fn()
       .then((res) => {
-        clearTimeout(timeoutId);
+        if (timeoutId) clearTimeout(timeoutId);
         return res ?? fallback;
       })
-      .catch(() => fallback),
+      .catch(() => {
+        if (timeoutId) clearTimeout(timeoutId);
+        return fallback;
+      }),
     timeoutPromise,
   ]);
 }
 
 // ─── Public Fetch Functions ──────────────────────────────────────────────────
 
+// Orders are fetched exclusively via authenticated admin Server Actions (`fetchOrdersAction`).
 export async function fetchOrders(): Promise<Order[]> {
-  if (isPlaceholderConfig()) {
-    return localOrdersStore;
-  }
-  return withTimeout(
-    async () => {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error || !data || data.length === 0) return null;
-      return data as Order[];
-    },
-    3000,
-    localOrdersStore
-  );
+  return localOrdersStore;
 }
 
 /**
- * Normalizes products returned from Supabase database to ensure:
- * 1. 4 distinct Multi-Flower Honey size cards are displayed (125g, 250g, 500g, 1kg) at Rs. 350, 700, 1400, 2800.
- * 2. Any Berry / Sidr cards are COMPLETELY removed as requested.
- * 3. 100% stable matching with DEFAULT_PRODUCTS so there is zero layout flicker.
+ * Normalizes products returned from Supabase without overwriting or dropping
+ * admin-edited prices, titles, sizes, stock statuses, or uploaded images.
  */
 export function normalizeProducts(rawProducts: Product[]): Product[] {
   if (!rawProducts || rawProducts.length === 0) return DEFAULT_PRODUCTS;
 
-  // Filter out any berry / sidr products completely
-  const nonBerry = rawProducts.filter((p) => {
-    const t = (p.title || "").toLowerCase();
-    return !t.includes("sidr") && !t.includes("beri");
-  });
-
-  if (nonBerry.length === 0) return DEFAULT_PRODUCTS;
-
-  const sizeConfigs: Record<number, { title: string; size: string; defaultImgs: string[] }> = {
-    350: {
-      title: "Wild Forest Multi-Flower Honey — 125g",
-      size: "125g",
-      defaultImgs: DEFAULT_PRODUCTS[0].images,
-    },
-    700: {
-      title: "Wild Forest Multi-Flower Honey — 250g",
-      size: "250g",
-      defaultImgs: DEFAULT_PRODUCTS[1].images,
-    },
-    1400: {
-      title: "Wild Forest Multi-Flower Honey — 500g",
-      size: "500g",
-      defaultImgs: DEFAULT_PRODUCTS[2].images,
-    },
-    2800: {
-      title: "Wild Forest Multi-Flower Honey — 1kg",
-      size: "1kg",
-      defaultImgs: DEFAULT_PRODUCTS[3].images,
-    },
-  };
-
-  const normalized: Product[] = [];
-  const handledPrices = new Set<number>();
-
-  nonBerry.forEach((p) => {
-    const v = p.variants?.[0] || { size: "250g", price: 700, in_stock: true };
-    const price = v.price || 700;
-    const config = sizeConfigs[price];
-
-    if (config) {
-      handledPrices.add(price);
-      normalized.push({
-        id: p.id,
-        title: config.title,
-        description: p.description || DEFAULT_PRODUCTS.find((d) => d.variants[0].price === price)?.description || "",
-        images: p.images && p.images.length > 0 ? p.images : config.defaultImgs,
-        variants: [
-          {
-            id: v.id || `var-${config.size}`,
-            size: config.size,
-            price: price,
+  const normalized: Product[] = rawProducts.map((p) => {
+    const cleanVariants: ProductVariant[] =
+      Array.isArray(p.variants) && p.variants.length > 0
+        ? p.variants.map((v, idx) => ({
+            id: v.id || `var-${p.id}-${idx}`,
+            size: v.size || "Standard",
+            price: Number(v.price) || 0,
             in_stock: v.in_stock ?? true,
-          },
-        ],
-        created_at: p.created_at || new Date().toISOString(),
-      });
-    }
+          }))
+        : [{ id: `var-${p.id}-0`, size: "Standard", price: 0, in_stock: true }];
+
+    const cleanImages =
+      Array.isArray(p.images) && p.images.length > 0
+        ? p.images.filter((img) => typeof img === "string" && img.trim().length > 0)
+        : [];
+
+    return {
+      id: p.id,
+      title: p.title || "Jungle Gold Honey",
+      description: p.description || "",
+      images: cleanImages.length > 0 ? cleanImages : ["/products.jpg"],
+      variants: cleanVariants,
+      created_at: p.created_at || new Date().toISOString(),
+    };
   });
 
-  // Ensure all 4 standard sizes exist
-  DEFAULT_PRODUCTS.forEach((def) => {
-    const defPrice = def.variants[0].price;
-    if (!handledPrices.has(defPrice)) {
-      normalized.push(def);
-    }
+  // Sort ascending by lowest variant price so cards stay ordered smallest -> largest
+  normalized.sort((a, b) => {
+    const minA = a.variants.length ? Math.min(...a.variants.map((v) => v.price)) : 0;
+    const minB = b.variants.length ? Math.min(...b.variants.map((v) => v.price)) : 0;
+    return minA - minB;
   });
-
-  // Sort ascending by price: 350 (125g) -> 700 (250g) -> 1400 (500g) -> 2800 (1kg)
-  normalized.sort((a, b) => (a.variants[0]?.price || 0) - (b.variants[0]?.price || 0));
 
   return normalized;
 }
 
 export async function fetchProducts(): Promise<Product[]> {
   if (isPlaceholderConfig()) {
-    return DEFAULT_PRODUCTS;
+    return localProductsStore;
   }
   return withTimeout(
     async () => {
@@ -435,7 +415,7 @@ export async function fetchProducts(): Promise<Product[]> {
       if (error || !data || data.length === 0) return DEFAULT_PRODUCTS;
       return normalizeProducts(data as Product[]);
     },
-    2500,
+    8000,
     DEFAULT_PRODUCTS
   );
 }
@@ -454,7 +434,7 @@ export async function fetchOperators(): Promise<Operator[]> {
       if (error || !data || data.length === 0) return null;
       return data as Operator[];
     },
-    2500,
+    8000,
     localOperatorsStore
   );
 }
@@ -473,7 +453,7 @@ export async function fetchLegacyMilestones(): Promise<LegacyMilestone[]> {
       if (error || !data || data.length === 0) return null;
       return data as LegacyMilestone[];
     },
-    2500,
+    8000,
     localLegacyStore
   );
 }

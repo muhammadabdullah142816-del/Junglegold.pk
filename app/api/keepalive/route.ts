@@ -27,7 +27,6 @@ export async function GET() {
       return NextResponse.json(
         {
           status: "degraded",
-          supabase_error: error.message,
           latency: `${Date.now() - startTime}ms`,
           timestamp: new Date().toISOString(),
         },
@@ -50,12 +49,10 @@ export async function GET() {
         },
       }
     );
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Health check error";
+  } catch {
     return NextResponse.json(
       {
         status: "error",
-        error: msg,
         timestamp: new Date().toISOString(),
       },
       { status: 200 }

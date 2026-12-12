@@ -1,8 +1,8 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
-import { supabase } from "@/lib/supabase"; // needed for realtime only
-import { fetchOrders, fetchProducts, fetchOperators, fetchLegacyMilestones, isPlaceholderConfig, getSupabaseConnectionStatus } from "@/lib/api";
+import { fetchProducts, fetchOperators, fetchLegacyMilestones, getSupabaseConnectionStatus } from "@/lib/api";
 import {
+  fetchOrdersAction,
   createProductAction,
   updateProductAction,
   deleteProductAction,
@@ -168,47 +168,27 @@ function OrdersTab() {
   const [search, setSearch] = useState("");
   const [filterTab, setFilterTab] = useState<"All" | "Pending" | "Shipped" | "Delivered" | "Cancelled">("All");
 
-  async function loadOrders() {
-    setLoading(true);
+  async function loadOrders(showSpinner = true) {
+    if (showSpinner) setLoading(true);
     setFetchError(null);
     try {
-      const data = await fetchOrders();
+      const data = await fetchOrdersAction();
       setOrders(data);
     } catch (err: unknown) {
       if (err instanceof Error) {
-        console.error("Supabase fetch error:", err);
+        console.error("Orders fetch error:", err);
         setFetchError(err.message);
       }
     }
-    setLoading(false);
+    if (showSpinner) setLoading(false);
   }
 
   useEffect(() => {
-    loadOrders();
-
-    // Setup Supabase Realtime Listener (only if connected to real Supabase instance)
-    if (!isPlaceholderConfig()) {
-      const channel = supabase
-        .channel("orders-db-changes")
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "orders" },
-          (payload) => {
-            if (payload.eventType === "INSERT") {
-              setOrders((prev) => [payload.new as Order, ...prev]);
-            } else if (payload.eventType === "UPDATE") {
-              setOrders((prev) => prev.map((o) => (o.id === payload.new.id ? (payload.new as Order) : o)));
-            } else if (payload.eventType === "DELETE") {
-              setOrders((prev) => prev.filter((o) => o.id !== payload.old.id));
-            }
-          }
-        )
-        .subscribe();
-
-      return () => {
-        supabase.removeChannel(channel);
-      };
-    }
+    loadOrders(true);
+    const interval = setInterval(() => {
+      loadOrders(false);
+    }, 15000);
+    return () => clearInterval(interval);
   }, []);
 
   async function updateStatus(id: string, newStatus: string) {
@@ -474,6 +454,7 @@ function ProductsTab() {
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
   async function loadProducts() {
     setLoading(true);
@@ -497,7 +478,7 @@ function ProductsTab() {
       setTitle(product.title);
       setDescription(product.description);
       setImages([...(product.images || [])]);
-      setVariants([...(product.variants || [])]);
+      setVariants((product.variants || []).map((v) => ({ ...v })));
     } else {
       setTitle("");
       setDescription("");
@@ -509,19 +490,32 @@ function ProductsTab() {
 
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
     if (!e.target.files || e.target.files.length === 0) return;
+    const files = Array.from(e.target.files);
     setIsUploading(true);
     try {
-      const compressed = await compressImage(e.target.files[0]);
-      const formData = new FormData();
-      formData.append("file", compressed);
-      const url = await uploadProductImageAction(formData);
-      setImages([...images, url]);
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const compressed = await compressImage(file);
+        const formData = new FormData();
+        formData.append("file", compressed);
+        const url = await uploadProductImageAction(formData);
+        uploadedUrls.push(url);
+      }
+      setImages((prev) => [...prev, ...uploadedUrls]);
     } catch (err: unknown) {
       if (err instanceof Error) alert("Upload failed: " + err.message);
     } finally {
       setIsUploading(false);
       e.target.value = "";
     }
+  }
+
+  function makeCoverImage(idx: number) {
+    setImages((prev) => {
+      if (idx <= 0 || idx >= prev.length) return prev;
+      const picked = prev[idx];
+      return [picked, ...prev.filter((_, i) => i !== idx)];
+    });
   }
 
   async function toggleVariantStock(productId: string, variantId: string) {
@@ -574,6 +568,8 @@ function ProductsTab() {
       }
       await loadProducts();
       setIsModalOpen(false);
+      setSaveNotice(`Saved "${payload.title}" — changes are now live on the website.`);
+      setTimeout(() => setSaveNotice(null), 5000);
     } catch (err: unknown) {
       if (err instanceof Error) alert("Failed to save product: " + err.message);
     } finally {
@@ -604,6 +600,13 @@ function ProductsTab() {
           </button>
         </div>
       </div>
+
+      {saveNotice && (
+        <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-sm font-medium flex items-center gap-2">
+          <CheckCircle2 size={16} />
+          <span>{saveNotice}</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {loading ? (
@@ -683,18 +686,42 @@ function ProductsTab() {
 
               {/* Images */}
               <div>
-                <label className="block text-sm text-cream/70 mb-2">Image Gallery</label>
+                <label className="block text-sm text-cream/70 mb-2">
+                  Image Gallery <span className="text-xs text-cream/45">(First image is shown as the main cover photo)</span>
+                </label>
                 <div className="flex flex-wrap gap-3 mb-3">
                   {images.map((img, i) => (
-                    <div key={i} className="relative w-20 h-20 rounded-lg overflow-hidden border border-white/10 group">
+                    <div key={i} className="relative w-24 h-24 rounded-lg overflow-hidden border border-white/15 group bg-black/30">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={img} alt="Gallery" className="w-full h-full object-cover" />
-                      <button onClick={() => setImages(images.filter((_, idx) => idx !== i))} className="absolute top-1 right-1 bg-red-500/80 text-white rounded p-1 opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 size={12}/></button>
+                      {i === 0 ? (
+                        <span className="absolute bottom-1 left-1 bg-gold text-stone-950 text-[10px] font-bold px-1.5 py-0.5 rounded">
+                          Cover
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => makeCoverImage(i)}
+                          className="absolute bottom-1 left-1 bg-black/75 hover:bg-gold hover:text-stone-950 text-cream text-[10px] font-semibold px-1.5 py-0.5 rounded cursor-pointer transition-colors"
+                          title="Set as main cover image"
+                        >
+                          Make Cover
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setImages(images.filter((_, idx) => idx !== i))}
+                        className="absolute top-1 right-1 bg-red-600/90 hover:bg-red-500 text-white rounded p-1 shadow cursor-pointer"
+                        title="Remove image"
+                      >
+                        <Trash2 size={12}/>
+                      </button>
                     </div>
                   ))}
-                  <label className="w-20 h-20 rounded-lg border-2 border-dashed border-white/20 hover:border-gold/50 flex flex-col items-center justify-center text-cream/40 hover:text-gold cursor-pointer transition-colors">
-                    {isUploading ? <RefreshCw size={20} className="animate-spin" /> : <Plus size={24} />}
-                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" disabled={isUploading} />
+                  <label className="w-24 h-24 rounded-lg border-2 border-dashed border-white/20 hover:border-gold/50 flex flex-col items-center justify-center text-cream/40 hover:text-gold cursor-pointer transition-colors text-[11px] gap-1">
+                    {isUploading ? <RefreshCw size={20} className="animate-spin" /> : <Plus size={22} />}
+                    <span>{isUploading ? "Uploading..." : "Add Photos"}</span>
+                    <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" disabled={isUploading} />
                   </label>
                 </div>
               </div>
@@ -773,9 +800,9 @@ function ProductsTab() {
 
             <div className="mt-8 pt-6 border-t border-white/10 flex justify-end gap-3">
               <button onClick={() => setIsModalOpen(false)} className="px-5 py-2 text-cream/70 hover:text-cream">Cancel</button>
-              <button onClick={handleSave} disabled={isSaving} className="btn-gold-prominent px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg cursor-pointer">
+              <button onClick={handleSave} disabled={isSaving || isUploading} className="btn-gold-prominent px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-lg cursor-pointer disabled:opacity-50">
                 {isSaving ? <RefreshCw size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
-                {isSaving ? "Saving..." : "Save Product"}
+                {isUploading ? "Uploading Photos..." : isSaving ? "Saving..." : "Save Product"}
               </button>
             </div>
           </div>

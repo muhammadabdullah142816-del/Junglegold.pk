@@ -1,15 +1,10 @@
 import { MetadataRoute } from "next";
 import { fetchProducts } from "@/lib/api";
+import { SITE_URL } from "@/lib/site-config";
 import type { Product } from "@/types/database";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "https://junglegold-pk-three.vercel.app");
+  const baseUrl = SITE_URL;
 
   let products: Product[] = [];
   try {
@@ -50,6 +45,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.9,
       images: [`${baseUrl}/brand-logo.png`],
+    },
+    {
+      url: `${baseUrl}/lab-reports`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.95,
+      images: [`${baseUrl}/pcsir-lab-report.jpg`],
     },
     {
       url: `${baseUrl}/legacy`,

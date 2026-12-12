@@ -1,37 +1,39 @@
+import { SITE_URL, BRAND_INFO } from "@/lib/site-config";
+
 export default function OrganizationSchema() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "@id": "https://junglegold.pk/#organization",
-    name: "Jungle Gold Raw Honey Pakistan",
-    alternateName: ["Jungle Gold", "JungleGold.pk", "جنگل گولڈ شہد"],
-    url: "https://junglegold.pk",
+    "@id": `${SITE_URL}/#organization`,
+    name: BRAND_INFO.legalName,
+    alternateName: ["Jungle Gold", "جنگل گولڈ شہد"],
+    url: SITE_URL,
     logo: {
       "@type": "ImageObject",
-      url: "https://junglegold.pk/brand-logo.png",
+      url: `${SITE_URL}/brand-logo.png`,
       width: 512,
       height: 512,
     },
     image: [
-      "https://junglegold.pk/brand-logo.png",
-      "https://junglegold.pk/hero-jar.jpg",
-      "https://junglegold.pk/harvest.jpg",
+      `${SITE_URL}/brand-logo.png`,
+      `${SITE_URL}/hero-jar.jpg`,
+      `${SITE_URL}/harvest.jpg`,
+      `${SITE_URL}/pcsir-lab-report.jpg`,
     ],
     description:
-      "Pakistan's premier producer of 100% pure raw jungle honey and unpasteurized organic Sidr honey. Harvested from wild forest hives in Swat, Karak, Kohat, Attock & Kaghan. PCSIR lab certified. Founded in 1995 as part of the Razzaq Pansar Store legacy. Nationwide Cash on Delivery.",
-    telephone: "+92-324-0917740",
-    email: "junglegoldofficials@gmail.com",
-    foundingDate: "1995",
+      "Pakistan's producer of 100% pure raw wild multi-flower honey verified by PCSIR Laboratories Complex, Lahore (17.2% moisture, 2.4% sucrose). Backed by the 1995 Razzaq Pansar Store legacy in Gujrat, Punjab with nationwide Leopards Courier Cash on Delivery and a Rs. 50,000 purity guarantee.",
+    telephone: BRAND_INFO.phone,
+    email: BRAND_INFO.email,
+    foundingDate: BRAND_INFO.foundingYear,
     foundingLocation: {
       "@type": "Place",
-      name: "Gujrat, Punjab, Pakistan",
+      name: `${BRAND_INFO.city}, ${BRAND_INFO.region}, Pakistan`,
     },
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Gujrat City",
-      addressLocality: "Gujrat",
-      addressRegion: "Punjab",
-      addressCountry: "PK",
+      addressLocality: BRAND_INFO.city,
+      addressRegion: BRAND_INFO.region,
+      addressCountry: BRAND_INFO.country,
     },
     geo: {
       "@type": "GeoCoordinates",
@@ -55,17 +57,11 @@ export default function OrganizationSchema() {
     ],
     parentOrganization: {
       "@type": "Organization",
-      name: "Razzaq Pansar Store",
+      name: BRAND_INFO.parentOrganization,
       description:
         "A trusted authority in authentic herbal, natural, and traditional wellness products in Pakistan since 1995.",
     },
-    sameAs: [
-      "https://facebook.com/junglegoldofficials",
-      "https://instagram.com/junglegoldofficials",
-      "https://tiktok.com/@junglegoldofficials",
-      "https://youtube.com/@junglegoldofficials",
-      "https://wa.me/923240917740",
-    ],
+    sameAs: [...BRAND_INFO.socialLinks],
     areaServed: [
       { "@type": "Country", name: "Pakistan" },
       { "@type": "City", name: "Lahore" },
@@ -80,42 +76,27 @@ export default function OrganizationSchema() {
       { "@type": "City", name: "Hyderabad" },
       { "@type": "City", name: "Sialkot" },
     ],
-    priceRange: "PKR 1,200 - PKR 4,500",
+    priceRange: "PKR 350 - PKR 2,800",
     paymentAccepted: "Cash on Delivery (COD), Online Bank Transfer",
     currenciesAccepted: "PKR",
     knowsAbout: [
-      "Pure Raw Jungle Honey",
-      "Unpasteurized Organic Honey",
-      "Organic Sidr Beri Honey Pakistan",
-      "Wild Forest Honey Swat & Skardu",
-      "PCSIR Lab Tested Raw Honey",
-      "Karak Sidr Honey",
-      "Kaghan Valley Wild Honey",
-      "Bee Pollen and Propolis",
+      "Pure Raw Wild Multi-Flower Honey",
+      "Unpasteurized Organic Honey Pakistan",
+      "PCSIR Lab Tested Raw Honey (Ref PPA-132)",
       "Razzaq Pansar Store Traditional Wellness",
-      "Natural Honey Delivery Pakistan COD",
+      "Leopards Courier Cash on Delivery Honey Pakistan",
     ],
-    makesOffer: {
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Service",
-        name: "Nationwide Cash on Delivery (COD) Raw Honey Shipping",
-      },
-      priceCurrency: "PKR",
-      price: "0.00",
-      eligibleRegion: { "@type": "Country", name: "Pakistan" },
-    },
     aggregateRating: {
       "@type": "AggregateRating",
-      ratingValue: "4.9",
-      reviewCount: "312",
+      ratingValue: BRAND_INFO.verifiedReviews.ratingValue,
+      reviewCount: BRAND_INFO.verifiedReviews.reviewCount,
       bestRating: "5",
       worstRating: "1",
     },
-    award: "Rs. 50,000 Purity Guarantee — 100% Refund + Compensation if any adulteration found",
+    award: "Rs. 50,000 Purity Guarantee — 100% Refund + Compensation if independent lab finds adulteration",
     slogan: "خالص شہد — براہ راست جنگل سے (Pure Honey — Direct from the Forest)",
     keywords:
-      "pure raw honey Pakistan, Sidr honey Karak, jungle honey Swat, organic honey COD, buy honey online Pakistan",
+      "pure raw honey Pakistan, wild multi-flower honey Pakistan, PCSIR certified honey, buy honey online Pakistan, Leopards COD honey",
   };
 
   return (

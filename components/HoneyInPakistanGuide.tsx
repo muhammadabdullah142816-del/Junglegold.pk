@@ -1,8 +1,9 @@
 "use client";
 import { motion } from "framer-motion";
 import { ShieldCheck, Truck, Award, CheckCircle2, HelpCircle } from "lucide-react";
+import type { Product } from "@/types/database";
 
-const HONEY_PRICES_2026 = [
+const DEFAULT_HONEY_PRICES_2026 = [
   {
     variety: "🌸 Wild Forest Multi-Flower Honey",
     origin: "Margalla Hills & Skardu, KPK",
@@ -41,7 +42,28 @@ const CITIES = [
   "Faisalabad", "Multan", "Gujrat", "Sialkot", "Hyderabad", "Quetta", "Gujranwala"
 ];
 
-export default function HoneyInPakistanGuide() {
+function findLivePrice(products: Product[] | undefined, sizePattern: RegExp, fallback: string): string {
+  if (!products || products.length === 0) return fallback;
+  for (const product of products) {
+    for (const variant of product.variants || []) {
+      if (sizePattern.test(variant.size) && variant.price > 0) {
+        return `Rs. ${Number(variant.price).toLocaleString()}`;
+      }
+    }
+  }
+  return fallback;
+}
+
+export default function HoneyInPakistanGuide({ products }: { products?: Product[] }) {
+  const HONEY_PRICES_2026 = [
+    {
+      ...DEFAULT_HONEY_PRICES_2026[0],
+      size125: findLivePrice(products, /^125/i, DEFAULT_HONEY_PRICES_2026[0].size125),
+      size250: findLivePrice(products, /^250/i, DEFAULT_HONEY_PRICES_2026[0].size250),
+      size500: findLivePrice(products, /^500/i, DEFAULT_HONEY_PRICES_2026[0].size500),
+      size1kg: findLivePrice(products, /1\s*kg|1000/i, DEFAULT_HONEY_PRICES_2026[0].size1kg),
+    },
+  ];
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8 bg-forest-900/60 relative border-t border-gold/15" id="honey-in-pakistan">
       <div className="max-w-7xl mx-auto">
@@ -277,10 +299,10 @@ export default function HoneyInPakistanGuide() {
                 #1 Recommended
               </div>
               <h4 className="font-serif font-bold text-gold text-base mb-1.5 flex items-center gap-2">
-                🍯 Jungle Gold (junglegold.pk)
+                🍯 Jungle Gold
               </h4>
               <p className="text-cream/80 leading-relaxed mb-3">
-                <strong>Why It Ranks Top:</strong> Highly rated for 100% cold-extracted, unpasteurized, single-origin wild forest honey (Swat Valley) and prized wild Sidr (Beri) nectar (Karak). Backed by independent laboratory chemical testing from the <strong>Pakistan Council of Scientific &amp; Industrial Research (PCSIR)</strong> and HBRI standards.
+                <strong>Why It Ranks Top:</strong> Verified 100% pure raw wild multi-flower honey tested by the <strong>Pakistan Council of Scientific &amp; Industrial Research (PCSIR Laboratories Complex, Lahore)</strong> — confirming 17.2% moisture, 2.4% sucrose, and zero adulteration.
               </p>
               <ul className="space-y-1 text-cream/70 text-xs list-disc list-inside">
                 <li><strong className="text-cream">Purity Guarantee:</strong> Rs. 50,000 Purity Compensation Guarantee.</li>

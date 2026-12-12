@@ -1,16 +1,19 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { verifySessionToken } from "@/lib/session";
 import {
   isPlaceholderConfig,
+  fetchOrders as fetchLocalOrdersFallback,
   addLocalProduct, updateLocalProduct, deleteLocalProduct,
   addLocalOperator, updateLocalOperator, deleteLocalOperator,
   addLocalLegacy, updateLocalLegacy, deleteLocalLegacy,
   updateLocalOrderStatus,
 } from "@/lib/api";
 import type {
+  Order,
   Product,
   CreateProductPayload,
   Operator,
@@ -106,18 +109,14 @@ async function uploadImage(formData: FormData, prefix: string): Promise<string> 
     }
 
     if (uploadError) {
-      console.warn("Supabase storage upload failed, falling back to data URL:", uploadError.message);
-      const base64 = buffer.toString("base64");
-      return `data:${mimeType};base64,${base64}`;
+      throw new Error(`Image upload failed (${uploadError.message}). Please try again.`);
     }
 
     const { data } = supabase.storage.from(bucketName).getPublicUrl(fileName);
     return data.publicUrl;
   } catch (err: unknown) {
-    console.warn("Storage upload exception, falling back to base64 data URL:", err);
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const base64 = buffer.toString("base64");
-    return `data:${mimeType};base64,${base64}`;
+    if (err instanceof Error) throw err;
+    throw new Error("Image upload failed. Please check your connection and try again.");
   }
 }
 
@@ -133,6 +132,8 @@ export async function createProductAction(payload: CreateProductPayload): Promis
       created_at: new Date().toISOString(),
     };
     addLocalProduct(newProduct);
+    revalidatePath("/");
+    revalidatePath("/api/products");
     return newProduct;
   }
 
@@ -145,6 +146,9 @@ export async function createProductAction(payload: CreateProductPayload): Promis
       }
       throw new Error(error.message);
     }
+    revalidatePath("/");
+    revalidatePath("/api/products");
+    revalidatePath("/sitemap.xml");
     return data as Product;
   } catch (err: unknown) {
     if (err instanceof Error) throw err;
@@ -152,10 +156,12 @@ export async function createProductAction(payload: CreateProductPayload): Promis
   }
 }
 
-export async function updateProductAction(id: string, payload: CreateProductPayload): Promise<void> {
+export async function updateProductAction(id: string, payload: CreateProductPayload): Promise<Product | void> {
   await requireAdmin();
   if (isPlaceholderConfig()) {
     updateLocalProduct(id, payload);
+    revalidatePath("/");
+    revalidatePath("/api/products");
     return;
   }
 
@@ -164,13 +170,21 @@ export async function updateProductAction(id: string, payload: CreateProductPayl
     
     // If saving a local mock item (e.g. "prod-sidr-01") for the first time to live Supabase:
     if (!isUUID(id)) {
-      const { error: insertErr } = await supabase.from("products").insert(payload);
+      const { data: inserted, error: insertErr } = await supabase.from("products").insert(payload).select().single();
       if (insertErr) throw new Error("Failed to save product to Supabase: " + insertErr.message);
-      return;
+      revalidatePath("/");
+      revalidatePath("/api/products");
+      revalidatePath("/sitemap.xml");
+      return inserted as Product;
     }
 
-    const { error } = await supabase.from("products").update(payload).eq("id", id);
+    const { data, error } = await supabase.from("products").update(payload).eq("id", id).select().single();
     if (error) throw new Error("Failed to update product: " + error.message);
+    if (!data) throw new Error("Product not found in database. Please refresh and try again.");
+    revalidatePath("/");
+    revalidatePath("/api/products");
+    revalidatePath("/sitemap.xml");
+    return data as Product;
   } catch (err: unknown) {
     if (err instanceof Error) throw err;
     throw new Error("Failed to update product on Supabase.");
@@ -181,6 +195,8 @@ export async function deleteProductAction(id: string): Promise<void> {
   await requireAdmin();
   if (isPlaceholderConfig() || !isUUID(id)) {
     deleteLocalProduct(id);
+    revalidatePath("/");
+    revalidatePath("/api/products");
     return;
   }
 
@@ -188,6 +204,9 @@ export async function deleteProductAction(id: string): Promise<void> {
     const supabase = getAdminSupabase();
     const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) throw new Error("Failed to delete product: " + error.message);
+    revalidatePath("/");
+    revalidatePath("/api/products");
+    revalidatePath("/sitemap.xml");
   } catch (err: unknown) {
     if (err instanceof Error) throw err;
     throw new Error("Failed to delete product on Supabase.");
@@ -199,6 +218,29 @@ export async function uploadProductImageAction(formData: FormData): Promise<stri
 }
 
 // ─── Order Server Actions ─────────────────────────────────────────────────────
+
+export async function fetchOrdersAction(): Promise<Order[]> {
+  await requireAdmin();
+  if (isPlaceholderConfig()) {
+    return fetchLocalOrdersFallback();
+  }
+
+  try {
+    const supabase = getAdminSupabase();
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      throw new Error("Failed to load orders: " + error.message);
+    }
+    return (data || []) as Order[];
+  } catch (err: unknown) {
+    if (err instanceof Error) throw err;
+    throw new Error("Failed to fetch orders from Supabase.");
+  }
+}
 
 export async function updateOrderStatusAction(orderId: string, status: OrderStatus): Promise<void> {
   await requireAdmin();

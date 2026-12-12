@@ -9,21 +9,28 @@ import type { Product } from "@/types/database";
 import ProductSchema from "@/components/schema/ProductSchema";
 import ProductQuickViewModal from "@/components/ProductQuickViewModal";
 
-export default function ProductGrid() {
-  const [products, setProducts] = useState<Product[]>(DEFAULT_PRODUCTS);
+export default function ProductGrid({ initialProducts = DEFAULT_PRODUCTS }: { initialProducts?: Product[] }) {
+  const seedProducts = initialProducts && initialProducts.length > 0 ? initialProducts : DEFAULT_PRODUCTS;
+  const [products, setProducts] = useState<Product[]>(seedProducts);
   const [selectedVariant, setSelectedVariant] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
-    DEFAULT_PRODUCTS.forEach((p) => { init[p.id] = 0; });
+    seedProducts.forEach((p) => { init[p.id] = 0; });
     return init;
   });
   const [selectedImage, setSelectedImage] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
-    DEFAULT_PRODUCTS.forEach((p) => { init[p.id] = 0; });
+    seedProducts.forEach((p) => { init[p.id] = 0; });
     return init;
   });
   const [added, setAdded] = useState<string | null>(null);
   const [activeModalProduct, setActiveModalProduct] = useState<Product | null>(null);
   const { add, openDrawer } = useCart();
+
+  useEffect(() => {
+    if (initialProducts && initialProducts.length > 0) {
+      setProducts(initialProducts);
+    }
+  }, [initialProducts]);
 
   useEffect(() => {
     async function loadProducts() {

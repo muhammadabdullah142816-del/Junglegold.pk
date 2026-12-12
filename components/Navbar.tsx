@@ -11,6 +11,7 @@ export default function Navbar() {
 
   const links = [
     { href: "/#products", label: "Products", icon: "🍯" },
+    { href: "/lab-reports", label: "Lab Report", icon: "🔬" },
     { href: "/#story", label: "Our Story", icon: "🌿" },
     { href: "/legacy", label: "Legacy", icon: "📜" },
     { href: "/team", label: "Our Team", icon: "👥" },

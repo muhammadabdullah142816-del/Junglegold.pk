@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { SITE_URL, PCSIR_LAB_REPORT } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "About Jungle Gold — Pure Raw Honey Brand Pakistan | Razzaq Pansar Store Legacy",
   description:
-    "Learn about Jungle Gold, Pakistan's trusted pure raw honey brand. Backed by 30 years of Razzaq Pansar Store legacy since 1995. PCSIR lab certified, harvesting from Swat, Karak & Kaghan. Rs. 50,000 purity guarantee. Nationwide COD.",
+    "Learn about Jungle Gold, Pakistan's trusted pure raw honey brand. Backed by 30 years of Razzaq Pansar Store legacy since 1995. PCSIR Lahore lab certified (17.2% moisture, 2.4% sucrose). Rs. 50,000 purity guarantee & nationwide Leopards COD.",
   keywords: [
     "about Jungle Gold honey Pakistan",
     "Razzaq Pansar Store honey",
@@ -18,17 +19,17 @@ export const metadata: Metadata = {
     "Gujrat Punjab honey Pakistan",
   ],
   alternates: {
-    canonical: "https://junglegold.pk/about",
+    canonical: `${SITE_URL}/about`,
   },
   openGraph: {
     title: "About Jungle Gold — Pure Raw Honey Brand Pakistan | Razzaq Pansar Store Legacy",
     description:
-      "30 years of trust, purity, and wild honey expertise. Jungle Gold is Pakistan's most verified raw honey brand with PCSIR lab certification and a Rs. 50,000 purity guarantee.",
-    url: "https://junglegold.pk/about",
+      "30 years of trust, purity, and wild honey expertise. Jungle Gold is verified by PCSIR Laboratories Complex Lahore with a Rs. 50,000 purity guarantee.",
+    url: `${SITE_URL}/about`,
     siteName: "Jungle Gold Pure Raw Honey Pakistan",
     images: [
       {
-        url: "https://junglegold.pk/brand-logo.png",
+        url: `${SITE_URL}/brand-logo.png`,
         width: 1200,
         height: 630,
         alt: "Jungle Gold — Pure Raw Honey Pakistan",
@@ -42,9 +43,9 @@ export const metadata: Metadata = {
 const TRUST_STATS = [
   { val: "1995", label: "Year Founded" },
   { val: "30+", label: "Years of Trust" },
-  { val: "8+", label: "Harvest Origins" },
-  { val: "312+", label: "Verified Reviews" },
-  { val: "4.9★", label: "Average Rating" },
+  { val: `${PCSIR_LAB_REPORT.results.moistureContentPercent}%`, label: "PCSIR Moisture" },
+  { val: `${PCSIR_LAB_REPORT.results.sucroseContentPercent}%`, label: "PCSIR Sucrose" },
+  { val: "5.0★", label: "Customer Rating" },
   { val: "Rs.50K", label: "Purity Guarantee" },
 ];
 
@@ -151,7 +152,7 @@ export default function AboutPage() {
                 We send every single batch to <strong className="text-gold">PCSIR (Pakistan Council of Scientific and Industrial Research)</strong> for independent laboratory verification. If a batch doesn&apos;t pass, it doesn&apos;t ship. That&apos;s our standard — and it&apos;s non-negotiable.
               </p>
               <p>
-                <strong className="text-cream">Jungle Gold</strong> was born from this commitment: pure, raw, verified honey with a Rs. 50,000 purity guarantee and free Cash on Delivery to every corner of Pakistan.
+                <strong className="text-cream">Jungle Gold</strong> was born from this commitment: pure, raw, verified honey with a Rs. 50,000 purity guarantee and nationwide Leopards Courier Cash on Delivery across Pakistan.
               </p>
             </div>
           </div>

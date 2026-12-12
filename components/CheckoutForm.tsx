@@ -24,7 +24,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { createOrder } from "@/lib/api";
 import {
   calculateCartLeopardsShipping,
   PAKISTAN_CITIES,
@@ -126,17 +125,30 @@ export default function CheckoutForm({ onSuccess, onOrderSuccess }: CheckoutForm
     setLoading(true);
 
     try {
-      const order = await createOrder({
-        customer_name: fields.customer_name.trim(),
-        phone: cleanPhone,
-        city: fields.city.trim(),
-        address: `${fields.address.trim()}${
-          fields.notes.trim() ? ` (Note: ${fields.notes.trim()})` : ""
-        } [Leopards ${shippingCalculation.serviceType.toUpperCase()} - ${shippingCalculation.zone.zoneCode} - Delivery: Rs.${shippingCalculation.shippingCharge}${isCOD ? ` - COD Fee: Rs.${shippingCalculation.codFee}` : " - Prepaid"}]`,
-        items,
-        total_amount: shippingCalculation.grandTotal,
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer_name: fields.customer_name.trim(),
+          phone: cleanPhone,
+          city: fields.city.trim(),
+          address: `${fields.address.trim()}${
+            fields.notes.trim() ? ` (Note: ${fields.notes.trim()})` : ""
+          } [Leopards ${shippingCalculation.serviceType.toUpperCase()} - ${shippingCalculation.zone.zoneCode} - Delivery: Rs.${shippingCalculation.shippingCharge}${isCOD ? ` - COD Fee: Rs.${shippingCalculation.codFee}` : " - Prepaid"}]`,
+          items,
+          total_amount: shippingCalculation.grandTotal,
+        }),
       });
 
+      const payload = (await response.json().catch(() => null)) as
+        | { success?: boolean; order?: Order; error?: string }
+        | null;
+
+      if (!response.ok || !payload?.success || !payload.order) {
+        throw new Error(payload?.error || "Failed to place order. Please try again.");
+      }
+
+      const order = payload.order;
       setConfirmedOrder(order);
       if (onOrderSuccess) {
         onOrderSuccess(order);

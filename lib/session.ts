@@ -1,11 +1,12 @@
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
-function getSecret(): string {
+function getSecret(): string | null {
   const secret = process.env.ADMIN_SESSION_SECRET;
   if (!secret || secret.length < 32) {
-    return process.env.NODE_ENV === "production"
-      ? "fallback-secret-key-must-be-set-in-env-vars-min-32-chars"
-      : "development-secret-key-jungle-gold-min-32-chars-long";
+    if (process.env.NODE_ENV === "production") {
+      return null;
+    }
+    return "development-secret-key-jungle-gold-min-32-chars-long";
   }
   return secret;
 }
@@ -58,7 +59,7 @@ function sha256(ascii: string): Uint32Array {
       }
 
       const ch = (e & f) ^ (~e & g);
-      const maj = (a & b) ^ (a & g ? a & c : b & c);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
       const sigma0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
       const sigma1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
       const temp1 = (h + sigma1 + ch + k[j] + w[j]) | 0;
@@ -140,6 +141,9 @@ function constantTimeEqual(a: string, b: string): boolean {
 
 export function generateSessionToken(): string {
   const secret = getSecret();
+  if (!secret) {
+    throw new Error("Server misconfiguration: ADMIN_SESSION_SECRET (min 32 chars) is required.");
+  }
   const timestamp = Date.now().toString();
   const signature = hmacSha256(timestamp, secret);
   return `${timestamp}.${signature}`;
@@ -149,6 +153,7 @@ export function verifySessionToken(token: string): boolean {
   try {
     if (!token || typeof token !== "string") return false;
     const secret = getSecret();
+    if (!secret) return false;
     const dotIndex = token.indexOf(".");
     if (dotIndex === -1) return false;
 

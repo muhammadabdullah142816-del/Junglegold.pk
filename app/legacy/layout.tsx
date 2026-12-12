@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Our Legacy — Razzaq Pansar Store & Jungle Gold Pure Raw Honey | Est. 1995 Pakistan",
@@ -15,17 +16,17 @@ export const metadata: Metadata = {
     "authentic honey brand Pakistan since 1995",
   ],
   alternates: {
-    canonical: "https://junglegold.pk/legacy",
+    canonical: `${SITE_URL}/legacy`,
   },
   openGraph: {
     title: "Our Legacy — Razzaq Pansar Store & Jungle Gold Pure Raw Honey | Est. 1995 Pakistan",
     description:
       "30 years of authentic raw honey and natural wellness. Jungle Gold is backed by Razzaq Pansar Store — trusted in Pakistan since 1995 with PCSIR lab certification and a Rs. 50,000 purity guarantee.",
-    url: "https://junglegold.pk/legacy",
+    url: `${SITE_URL}/legacy`,
     siteName: "Jungle Gold Pure Raw Honey Pakistan",
     images: [
       {
-        url: "https://junglegold.pk/harvest.jpg",
+        url: `${SITE_URL}/harvest.jpg`,
         width: 1200,
         height: 630,
         alt: "Jungle Gold Legacy — Wild Honey Harvest from Swat Valley Pakistan",
