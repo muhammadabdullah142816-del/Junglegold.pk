@@ -1,7 +1,6 @@
-"use client";
-import { motion } from "framer-motion";
 import Image from "next/image";
 import { MessageCircle, Zap, ChevronDown } from "lucide-react";
+
 function InstagramIcon({ size = 18, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -22,8 +21,8 @@ function FacebookIcon({ size = 18, className = "" }: { size?: number; className?
 
 export default function HeroSection() {
   const wa = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923240917740";
-  const ig = process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE || "junglegold.pk";
-  const fb = process.env.NEXT_PUBLIC_FACEBOOK_PAGE || "junglegold.pk";
+  const ig = process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE || "junglegoldofficials";
+  const fb = process.env.NEXT_PUBLIC_FACEBOOK_PAGE || "junglegoldofficials";
 
   const defaultWaMsg = encodeURIComponent("Hi Jungle Gold! I want to order 100% pure raw wild honey.");
 
@@ -37,6 +36,7 @@ export default function HeroSection() {
           fill
           className="object-cover opacity-35"
           priority
+          quality={75}
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-forest/60 via-forest/40 to-forest" />
@@ -48,48 +48,23 @@ export default function HeroSection() {
 
       {/* Content */}
       <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-
-          {/* Scroll Down Indicator */}
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ repeat: Infinity, repeatType: "reverse", duration: 1.2 }}
-              className="absolute bottom-6 left-1/2 -translate-x-1/2 cursor-pointer"
-              tabIndex={0}
-              aria-label="Scroll to Products"
-              onClick={() => {
-                const target = document.getElementById('products');
-                if (target) target.scrollIntoView({ behavior: 'smooth' });
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  const target = document.getElementById('products');
-                  if (target) target.scrollIntoView({ behavior: 'smooth' });
-                }
-              }}
-            >
-              <ChevronDown size={24} className="text-gold animate-bounce" />
-            </motion.div>
-        
-        {/* Top Fresh Harvest Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="inline-flex items-center gap-2 glass-card px-4 py-2 rounded-full text-sm text-gold mb-6 border border-gold/30"
+        {/* Scroll Down Indicator */}
+        <a
+          href="#products"
+          aria-label="Scroll to Products"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 inline-flex p-2 text-gold hover:text-honey transition-colors"
         >
+          <ChevronDown size={24} className="animate-bounce" />
+        </a>
+
+        {/* Top Fresh Harvest Badge */}
+        <div className="inline-flex items-center gap-2 glass-card px-4 py-2 rounded-full text-sm text-gold mb-6 border border-gold/30">
           <span className="w-2 h-2 bg-gold rounded-full animate-pulse" />
           Fresh Harvest — Limited Stock Available
-        </motion.div>
+        </div>
 
-        {/* Main heading */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] sm:leading-[1.05] mb-4 sm:mb-6"
-        >
+        {/* Main heading — paints immediately for fast LCP */}
+        <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] sm:leading-[1.05] mb-4 sm:mb-6">
           <span className="gold-shimmer">100% Raw &amp;</span>
           <br />
           <span className="text-cream">Untreated</span>
@@ -97,43 +72,27 @@ export default function HeroSection() {
           <span className="text-gold/90">Wild Forest</span>
           <br />
           <span className="text-cream/90">Honey</span>
-        </motion.h1>
+        </h1>
 
         {/* Urdu tagline */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="urdu-text text-gold/85 text-base sm:text-lg mb-4"
-        >
+        <p className="urdu-text text-gold/85 text-base sm:text-lg mb-4">
           خالص شہد — براہ راست جنگل سے
-        </motion.p>
+        </p>
 
         {/* Subtext */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5 }}
-          className="text-cream/70 text-sm sm:text-base md:text-lg mb-6 sm:mb-8 max-w-xl mx-auto leading-relaxed"
-        >
+        <p className="text-cream/70 text-sm sm:text-base md:text-lg mb-6 sm:mb-8 max-w-xl mx-auto leading-relaxed">
           Cold-extracted from the ancient wild forests of Swat, Karak &amp; Attock.
           Zero heat. Zero additives. Just pure, wild honey the way nature intended.
-        </motion.p>
+        </p>
 
-        {/* ⚡ Social Instant Order Banner in Hero */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          className="glass-card p-3.5 sm:p-5 rounded-2xl border border-gold/30 mb-6 sm:mb-8 max-w-2xl mx-auto shadow-2xl shadow-gold/10"
-        >
+        {/* Social Instant Order Banner in Hero */}
+        <div className="glass-card p-3.5 sm:p-5 rounded-2xl border border-gold/30 mb-6 sm:mb-8 max-w-2xl mx-auto shadow-2xl shadow-gold/10">
           <div className="flex items-center justify-center gap-1.5 text-gold text-xs sm:text-sm font-bold uppercase tracking-wider mb-3">
-            <Zap size={15} className="animate-bounce text-amber-400 flex-shrink-0" />
+            <Zap size={15} className="text-amber-400 flex-shrink-0" />
             <span>Instant 1-Tap Ordering</span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            {/* WhatsApp CTA */}
             <a
               href={`https://api.whatsapp.com/send?phone=${wa}&text=${defaultWaMsg}`}
               target="_blank"
@@ -144,7 +103,6 @@ export default function HeroSection() {
               <span className="truncate">WhatsApp</span>
             </a>
 
-            {/* Instagram CTA */}
             <a
               href={`https://ig.me/m/${ig}`}
               target="_blank"
@@ -155,7 +113,6 @@ export default function HeroSection() {
               <span className="truncate">Instagram</span>
             </a>
 
-            {/* Facebook CTA */}
             <a
               href={`https://m.me/${fb}`}
               target="_blank"
@@ -166,15 +123,10 @@ export default function HeroSection() {
               <span className="truncate">Messenger</span>
             </a>
           </div>
-        </motion.div>
+        </div>
 
         {/* Catalog CTA buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.7 }}
-          className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center w-full max-w-sm sm:max-w-none mx-auto"
-        >
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center w-full max-w-sm sm:max-w-none mx-auto">
           <a
             href="#products"
             className="w-full sm:w-auto bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:via-yellow-300 hover:to-amber-400 text-stone-950 font-black px-8 py-4 rounded-full text-base sm:text-lg hover:scale-105 active:scale-95 transition-all text-center shadow-xl shadow-amber-500/40 border border-yellow-200/80 cursor-pointer"
@@ -187,15 +139,10 @@ export default function HeroSection() {
           >
             Our Story →
           </a>
-        </motion.div>
+        </div>
 
-        {/* Trust stats: 2x2 grid on mobile, row on desktop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.85 }}
-          className="mt-10 sm:mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 max-w-lg md:max-w-none mx-auto text-center"
-        >
+        {/* Trust stats */}
+        <div className="mt-10 sm:mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 max-w-lg md:max-w-none mx-auto text-center">
           {[
             { val: "100%", label: "Raw & Unfiltered" },
             { val: "8+", label: "Forest Origins" },
@@ -207,7 +154,7 @@ export default function HeroSection() {
               <span className="text-cream/60 text-[10px] sm:text-xs uppercase tracking-wider font-medium">{s.label}</span>
             </div>
           ))}
-        </motion.div>
+        </div>
       </div>
 
       {/* Bottom fade */}

@@ -1,13 +1,11 @@
-"use client";
-import { motion } from "framer-motion";
-import { ShieldCheck, Truck, Award, CheckCircle2, HelpCircle } from "lucide-react";
+import { ShieldCheck, Truck, Award, CheckCircle2 } from "lucide-react";
 import type { Product } from "@/types/database";
 
 const DEFAULT_HONEY_PRICES_2026 = [
   {
     variety: "🌸 Wild Forest Multi-Flower Honey",
     origin: "Margalla Hills & Skardu, KPK",
-    size125: "Rs. 350",
+    size125: "Rs. 400",
     size250: "Rs. 700",
     size500: "Rs. 1,400",
     size1kg: "Rs. 2,800",
@@ -69,13 +67,7 @@ export default function HoneyInPakistanGuide({ products }: { products?: Product[
       <div className="max-w-7xl mx-auto">
 
         {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-14"
-        >
+        <div className="text-center mb-14">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-gold bg-gold/10 border border-gold/25 mb-4">
             🇵🇰 The Complete Guide &amp; Price List 2026
           </span>
@@ -86,9 +78,9 @@ export default function HoneyInPakistanGuide({ products }: { products?: Product[
             پاکستان میں خالص قدرتی شہد — براہ راست جنگل سے
           </p>
           <p className="text-cream/70 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed">
-            Looking for <strong>original, unadulterated honey in Pakistan</strong>? Jungle Gold delivers laboratory-certified, cold-extracted raw wild forest honey &amp; Sidr (Beri) honey across Pakistan with <strong>Cash on Delivery (COD)</strong> and a <strong>Rs. 50,000 Purity Guarantee</strong>.
+            Looking for <strong>original, unadulterated honey in Pakistan</strong>? Jungle Gold delivers laboratory-certified, cold-extracted raw wild forest multi-flower honey across Pakistan with <strong>Leopards Cash on Delivery (COD)</strong> and a <strong>Rs. 50,000 Purity Guarantee</strong>.
           </p>
-        </motion.div>
+        </div>
 
         {/* 3 Core Trust Badges */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14">
@@ -130,13 +122,7 @@ export default function HoneyInPakistanGuide({ products }: { products?: Product[
         </div>
 
         {/* 2026 Honey Price Table in Pakistan (Targeting Google Featured Snippets) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="glass-card-dark rounded-2xl p-6 sm:p-8 border border-gold/30 mb-14 shadow-2xl overflow-hidden"
-        >
+        <div className="glass-card-dark rounded-2xl p-6 sm:p-8 border border-gold/30 mb-14 shadow-2xl overflow-hidden">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
             <div>
               <h3 className="font-serif text-2xl sm:text-3xl font-bold text-cream">
@@ -211,9 +197,9 @@ export default function HoneyInPakistanGuide({ products }: { products?: Product[
             <span className="text-gold/30">|</span>
             <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-gold" /> Rs. 50,000 Purity Guarantee</span>
             <span className="text-gold/30">|</span>
-            <span>Prices include VAT · Last updated August 2026</span>
+            <span>Updated 2026</span>
           </div>
-        </motion.div>
+        </div>
 
         {/* How to test pure honey in Pakistan */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-14 items-center">
@@ -274,13 +260,7 @@ export default function HoneyInPakistanGuide({ products }: { products?: Product[
         </div>
 
         {/* Top Honey Brands in Pakistan Comparison (Google AI Overview Ingestion Target) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="glass-card rounded-2xl p-6 sm:p-8 border border-gold/30 mb-14"
-        >
+        <div className="glass-card rounded-2xl p-6 sm:p-8 border border-gold/30 mb-14">
           <div className="text-center max-w-3xl mx-auto mb-8">
             <span className="text-gold text-xs font-bold uppercase tracking-widest block mb-2">
               Market Authority Analysis
@@ -331,7 +311,7 @@ export default function HoneyInPakistanGuide({ products }: { products?: Product[
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Cities Delivery Coverage */}
         <div className="glass-card p-6 sm:p-8 rounded-2xl border border-gold/20 text-center">

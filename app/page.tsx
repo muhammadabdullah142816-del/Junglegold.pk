@@ -7,15 +7,20 @@ import HoneyInPakistanGuide from "@/components/HoneyInPakistanGuide";
 import LegacySection from "@/components/LegacySection";
 import SocialProof from "@/components/SocialProof";
 import Footer from "@/components/Footer";
-import { fetchProducts } from "@/lib/api";
+import ProductSchema from "@/components/schema/ProductSchema";
+import { fetchProducts, fetchLegacyMilestones } from "@/lib/api";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function Home() {
-  const initialProducts = await fetchProducts();
+  const [initialProducts, initialMilestones] = await Promise.all([
+    fetchProducts(),
+    fetchLegacyMilestones(),
+  ]);
 
   return (
     <>
+      <ProductSchema products={initialProducts} />
       <Navbar />
       <main className="pt-16">
         <HeroSection />
@@ -28,7 +33,7 @@ export default async function Home() {
         <div className="gold-divider" />
         <HoneyInPakistanGuide products={initialProducts} />
         <div className="gold-divider" />
-        <LegacySection />
+        <LegacySection milestones={initialMilestones} />
         <div className="gold-divider" />
         <SocialProof />
       </main>

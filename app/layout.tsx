@@ -8,7 +8,6 @@ import FAQSchema from "@/components/schema/FAQSchema";
 import WebsiteSchema from "@/components/schema/WebsiteSchema";
 import StickyMobileBar from "@/components/StickyMobileBar";
 import HoneyBackground from "@/components/HoneyBackground";
-import IntroSplash from "@/components/IntroSplash";
 import { SITE_URL, GTM_CONTAINER_ID, BRAND_INFO } from "@/lib/site-config";
 
 
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | Jungle Gold — Pure Honey in Pakistan",
   },
   description:
-    "Buy 100% pure raw wild multi-flower honey in Pakistan (125g Rs. 350 to 1kg Rs. 2,800). Cold-extracted from Margalla, Swat & Skardu blossoms. PCSIR Lahore lab certified (17.2% moisture, 2.4% sucrose) with nationwide Leopards COD & Rs. 50,000 purity guarantee.",
+    "Buy 100% pure raw wild multi-flower honey in Pakistan (125g Rs. 400 to 1kg Rs. 2,800). Cold-extracted from Margalla, Swat & Skardu blossoms. PCSIR Lahore lab certified (17.2% moisture, 2.4% sucrose) with nationwide Leopards COD & Rs. 50,000 purity guarantee.",
   keywords: [
     "honey in Pakistan",
     "pure honey in Pakistan",
@@ -144,13 +143,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-PK" className={`${playfair.variable} ${inter.variable}`}>
       <head>
-        {/* Favicon & Google Search Result Brand Logo */}
-        <link rel="icon" type="image/png" sizes="512x512" href="/brand-logo.png" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/brand-logo.png" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/brand-logo.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/brand-logo.png" />
-        <link rel="shortcut icon" href="/brand-logo.png" />
-
         {/* Geo tags */}
         <meta name="geo.region" content="PK" />
         <meta name="geo.placename" content="Pakistan" />
@@ -162,10 +154,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="alternate" hrefLang="en-pk" href={SITE_URL} />
         <link rel="alternate" hrefLang="x-default" href={SITE_URL} />
 
-        {/* DNS prefetch for performance */}
-        <link rel="dns-prefetch" href="//fonts.googleapis.com" />
-        <link rel="dns-prefetch" href="//fonts.gstatic.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Preconnect to Supabase storage for faster product image loads */}
+        <link rel="preconnect" href="https://jaqvvehsroxfvdavqdvy.supabase.co" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://jaqvvehsroxfvdavqdvy.supabase.co" />
 
         {/* Structured Data */}
         <OrganizationSchema />
@@ -192,9 +183,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script
           id="gtm-loader"
           src={`https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`}
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <IntroSplash />
         <HoneyBackground />
         <CartProvider>
           <div className="relative z-10">{children}</div>

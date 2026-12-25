@@ -273,6 +273,8 @@ export async function createOperatorAction(payload: CreateOperatorPayload): Prom
     const supabase = getAdminSupabase();
     const { data, error } = await supabase.from("operators").insert(payload).select().single();
     if (error) throw new Error("Failed to create operator: " + error.message);
+    revalidatePath("/");
+    revalidatePath("/team");
     return data as Operator;
   } catch (err: unknown) {
     if (err instanceof Error) throw err;
@@ -338,6 +340,8 @@ export async function createLegacyAction(payload: CreateLegacyPayload): Promise<
     const supabase = getAdminSupabase();
     const { data, error } = await supabase.from("legacy_milestones").insert(payload).select().single();
     if (error) throw new Error("Failed to create milestone: " + error.message);
+    revalidatePath("/");
+    revalidatePath("/legacy");
     return data as LegacyMilestone;
   } catch (err: unknown) {
     if (err instanceof Error) throw err;
@@ -362,6 +366,8 @@ export async function updateLegacyAction(id: string, payload: CreateLegacyPayloa
 
     const { error } = await supabase.from("legacy_milestones").update(payload).eq("id", id);
     if (error) throw new Error("Failed to update milestone: " + error.message);
+    revalidatePath("/");
+    revalidatePath("/legacy");
   } catch (err: unknown) {
     if (err instanceof Error) throw err;
     throw new Error("Failed to update milestone on Supabase.");
@@ -379,6 +385,8 @@ export async function deleteLegacyAction(id: string): Promise<void> {
     const supabase = getAdminSupabase();
     const { error } = await supabase.from("legacy_milestones").delete().eq("id", id);
     if (error) throw new Error("Failed to delete milestone: " + error.message);
+    revalidatePath("/");
+    revalidatePath("/legacy");
   } catch (err: unknown) {
     if (err instanceof Error) throw err;
     throw new Error("Failed to delete milestone on Supabase.");

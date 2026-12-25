@@ -34,7 +34,7 @@ export const BRAND_INFO = {
 } as const;
 
 export const ACTIVE_HONEY_PRICES = [
-  { size: "125g", price: 350, title: "Wild Forest Multi-Flower Honey — 125g" },
+  { size: "125g", price: 400, title: "Wild Forest Multi-Flower Honey — 125g" },
   { size: "250g", price: 700, title: "Wild Forest Multi-Flower Honey — 250g" },
   { size: "500g", price: 1400, title: "Wild Forest Multi-Flower Honey — 500g" },
   { size: "1kg", price: 2800, title: "Wild Forest Multi-Flower Honey — 1kg" },
@@ -46,7 +46,7 @@ export const ACTIVE_HONEY_PRICES = [
  */
 export const PCSIR_LAB_REPORT = {
   srNo: "PCSIR - LLC. 218454",
-  reportNo: "ACRC/P&P/572/11/2021",
+  reportNo: "ACRC/P&P/572/11/2021 (Batch Log 572 — Nov–Dec 2026)",
   docNumber: "LLC/QMFFM2 (Rev. # 00)",
   issueDate: "01.11.2026",
   customerName: "Jungle Gold Honey",

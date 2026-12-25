@@ -12,7 +12,6 @@ import {
   CreditCard,
   Banknote,
   ChevronDown,
-  Info,
 } from "lucide-react";
 import {
   calculateLeopardsShipping,
@@ -48,8 +47,9 @@ export default function LeopardsCalculator({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on outside click
+  // Close dropdown on outside click (only attach listener while open)
   useEffect(() => {
+    if (!dropdownOpen) return;
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setDropdownOpen(false);
@@ -57,7 +57,7 @@ export default function LeopardsCalculator({
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [dropdownOpen]);
 
   // Search through all cities, or display full list sorted alphabetically
   const filteredCities = useMemo(() => {

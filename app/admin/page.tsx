@@ -735,8 +735,8 @@ function ProductsTab() {
 
                 {/* Quick Add Presets */}
                 <div className="flex flex-wrap items-center gap-2 mb-3 bg-white/5 p-2.5 rounded-lg border border-white/5">
-                  <span className="text-xs text-cream/50">Quick Size Presets:</span>
-                  {["100ml", "200ml", "500ml", "720ml", "1kg"].map((presetSize) => (
+                  <span className="text-xs text-cream/50">Quick Weight Presets:</span>
+                  {["125g", "250g", "500g", "1kg", "2kg"].map((presetSize) => (
                     <button
                       key={presetSize}
                       type="button"

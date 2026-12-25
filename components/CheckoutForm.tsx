@@ -1,10 +1,7 @@
 "use client";
 import { useState, useMemo, FormEvent, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
 import {
-  MessageCircle,
   Loader2,
-  CheckCircle2,
   Truck,
   ShieldCheck,
   ArrowRight,
@@ -14,14 +11,10 @@ import {
   MapPin,
   Home,
   FileText,
-  BadgeCheck,
-  Zap,
-  Clock,
   Search,
   ChevronDown,
   Banknote,
   CreditCard,
-  Sparkles,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import {
@@ -60,8 +53,9 @@ export default function CheckoutForm({ onSuccess, onOrderSuccess }: CheckoutForm
     notes: "",
   });
 
-  // Close city dropdown on outside click
+  // Close city dropdown on outside click (only attach listener while open)
   useEffect(() => {
+    if (!cityDropdownOpen) return;
     function handleClickOutside(event: MouseEvent) {
       if (cityDropdownRef.current && !cityDropdownRef.current.contains(event.target as Node)) {
         setCityDropdownOpen(false);
@@ -69,7 +63,7 @@ export default function CheckoutForm({ onSuccess, onOrderSuccess }: CheckoutForm
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [cityDropdownOpen]);
 
   // Comprehensive city list: displays ALL Pakistani cities sorted alphabetically, or filtered by query
   const allCitiesSorted = useMemo(() => {

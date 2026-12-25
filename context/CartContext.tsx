@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useReducer, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from "react";
 import type { CartItem } from "@/types/database";
 
 type State = { items: CartItem[] };
@@ -57,55 +57,63 @@ const CartCtx = createContext<{
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const openDrawer = () => setDrawerOpen(true);
-  const closeDrawer = () => setDrawerOpen(false);
-
   const [state, dispatch] = useReducer(reducer, { items: [] });
-  const [mounted, setMounted] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
-  // Load initial cart from localStorage after mount to prevent hydration mismatch
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem("jg-cart") || "null");
-      if (stored && stored.items) {
+      if (stored && Array.isArray(stored.items)) {
         dispatch({ type: "SET_CART", items: stored.items });
       }
     } catch {}
-    setMounted(true);
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
-    if (mounted) {
-      localStorage.setItem("jg-cart", JSON.stringify(state));
+    if (hydrated) {
+      try {
+        localStorage.setItem("jg-cart", JSON.stringify(state));
+      } catch {}
     }
-  }, [state, mounted]);
+  }, [state, hydrated]);
 
-  // Don't render until mounted to ensure hydration matches
-  if (!mounted) {
-    return <CartCtx.Provider value={{ items: [], add: () => {}, remove: () => {}, setQty: () => {}, clear: () => {}, total: 0, count: 0, drawerOpen: false, openDrawer: () => {}, closeDrawer: () => {} }}>{children}</CartCtx.Provider>;
-  }
-
-  const total = state.items.reduce((s, i) => s + i.price * i.quantity, 0);
-  const count = state.items.reduce((s, i) => s + i.quantity, 0);
-
-  return (
-    <CartCtx.Provider
-      value={{
-        items: state.items,
-        add: (item) => dispatch({ type: "ADD", item }),
-        remove: (id, size) => dispatch({ type: "REMOVE", id, size }),
-        setQty: (id, size, quantity) => dispatch({ type: "QTY", id, size, quantity }),
-        clear: () => dispatch({ type: "CLEAR" }),
-        total,
-        count,
-        drawerOpen,
-        openDrawer,
-        closeDrawer,
-      }}
-    >
-      {children}
-    </CartCtx.Provider>
+  const openDrawer = useCallback(() => setDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  const add = useCallback((item: CartItem) => dispatch({ type: "ADD", item }), []);
+  const remove = useCallback((id: string, size: string) => dispatch({ type: "REMOVE", id, size }), []);
+  const setQty = useCallback(
+    (id: string, size: string, quantity: number) => dispatch({ type: "QTY", id, size, quantity }),
+    []
   );
+  const clear = useCallback(() => dispatch({ type: "CLEAR" }), []);
+
+  const total = useMemo(
+    () => state.items.reduce((s, i) => s + i.price * i.quantity, 0),
+    [state.items]
+  );
+  const count = useMemo(
+    () => state.items.reduce((s, i) => s + i.quantity, 0),
+    [state.items]
+  );
+
+  const value = useMemo(
+    () => ({
+      items: state.items,
+      add,
+      remove,
+      setQty,
+      clear,
+      total,
+      count,
+      drawerOpen,
+      openDrawer,
+      closeDrawer,
+    }),
+    [state.items, add, remove, setQty, clear, total, count, drawerOpen, openDrawer, closeDrawer]
+  );
+
+  return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }
 
 export const useCart = () => {

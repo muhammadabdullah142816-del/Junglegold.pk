@@ -1,9 +1,12 @@
 "use client";
 import { useState } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { ShoppingCart, Menu, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import CartDrawer from "./CartDrawer";
+
+const CartDrawer = dynamic(() => import("./CartDrawer"), { ssr: false });
 
 export default function Navbar() {
   const { count, drawerOpen, openDrawer, closeDrawer } = useCart();
@@ -25,10 +28,11 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/brand-logo.png"
               alt="Jungle Gold Raw Wild Forest Honey Logo"
+              width={48}
+              height={48}
               className="h-10 w-10 sm:h-12 sm:w-12 rounded-full object-contain transition-all duration-300 hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.6)]"
             />
             <div className="leading-tight">
@@ -105,7 +109,7 @@ export default function Navbar() {
         )}
       </nav>
 
-      <CartDrawer open={drawerOpen} onClose={closeDrawer} />
+      {drawerOpen && <CartDrawer open={drawerOpen} onClose={closeDrawer} />}
     </>
   );
 }

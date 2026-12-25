@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   FlaskConical,
   ShieldCheck,
@@ -27,12 +26,12 @@ export default function PcsirLabReportSection({
 
   const metadataRows = [
     { label: "Certificate Sr. No.", value: PCSIR_LAB_REPORT.srNo },
-    { label: "PCSIR Report No.", value: PCSIR_LAB_REPORT.reportNo },
-    { label: "Document / Revision", value: PCSIR_LAB_REPORT.docNumber },
-    { label: "Customer Name", value: PCSIR_LAB_REPORT.customerName },
+    { label: "PCSIR Report Ref", value: PCSIR_LAB_REPORT.reportNo },
     { label: "Sample Ref / Code #", value: PCSIR_LAB_REPORT.refCode },
     { label: "ILO Log # & Date", value: PCSIR_LAB_REPORT.iloLog },
+    { label: "Customer Name", value: PCSIR_LAB_REPORT.customerName },
     { label: "Testing Dates", value: PCSIR_LAB_REPORT.testingPeriod },
+    { label: "Document / Revision", value: PCSIR_LAB_REPORT.docNumber },
     { label: "Method / Specs", value: PCSIR_LAB_REPORT.methodUsed },
   ];
 
@@ -72,13 +71,7 @@ export default function PcsirLabReportSection({
       >
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55 }}
-            className="text-center mb-12"
-          >
+          <div className="text-center mb-12">
             <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-gold bg-gold/10 border border-gold/25 mb-4">
               <FlaskConical size={14} /> Official Laboratory Verification
             </span>
@@ -100,15 +93,16 @@ export default function PcsirLabReportSection({
             )}
 
             <p className="text-cream/75 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed speakable">
-              Jungle Gold honey is independently tested at the{" "}
+              Independently verified by{" "}
               <strong className="text-gold">{PCSIR_LAB_REPORT.labName}</strong> (
-              {PCSIR_LAB_REPORT.ministry}). Report{" "}
-              <strong className="text-cream">{PCSIR_LAB_REPORT.reportNo}</strong>{" "}
-              confirms <strong className="text-gold">17.2% moisture</strong>,{" "}
-              <strong className="text-gold">2.4% sucrose</strong>, and authentic
-              pure wild multi-flower honey.
+              {PCSIR_LAB_REPORT.ministry}). Tested{" "}
+              <strong className="text-cream">{PCSIR_LAB_REPORT.testingPeriod}</strong>{" "}
+              ({PCSIR_LAB_REPORT.refCode}) — confirming{" "}
+              <strong className="text-gold">17.2% moisture</strong>,{" "}
+              <strong className="text-gold">2.4% sucrose</strong>, and authentic pure
+              wild multi-flower honey.
             </p>
-          </motion.div>
+          </div>
 
           {/* Main Grid: Crawlable Tables + Scanned Certificate */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
@@ -304,41 +298,33 @@ export default function PcsirLabReportSection({
       </section>
 
       {/* Lightbox Modal for full certificate inspection */}
-      <AnimatePresence>
-        {lightboxOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
-            onClick={() => setLightboxOpen(false)}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-3xl w-full max-h-[90vh] bg-white rounded-2xl p-2 shadow-2xl overflow-auto"
           >
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-w-3xl w-full max-h-[90vh] bg-white rounded-2xl p-2 shadow-2xl overflow-auto"
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close certificate preview"
+              className="sticky top-2 float-right z-10 bg-stone-900/90 text-white hover:bg-stone-950 p-2 rounded-full shadow-md cursor-pointer"
             >
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(false)}
-                aria-label="Close certificate preview"
-                className="sticky top-2 float-right z-10 bg-stone-900/90 text-white hover:bg-stone-950 p-2 rounded-full shadow-md cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-              <Image
-                src={PCSIR_LAB_REPORT.certificateImage}
-                alt={`Official PCSIR Lahore Certificate ${PCSIR_LAB_REPORT.srNo}`}
-                width={1000}
-                height={1330}
-                className="w-full h-auto rounded-xl"
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <X size={18} />
+            </button>
+            <Image
+              src={PCSIR_LAB_REPORT.certificateImage}
+              alt={`Official PCSIR Lahore Certificate ${PCSIR_LAB_REPORT.srNo}`}
+              width={1000}
+              height={1330}
+              className="w-full h-auto rounded-xl"
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }

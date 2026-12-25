@@ -1,16 +1,20 @@
 "use client";
 import { useState } from "react";
-import { X, Minus, Plus, ShoppingBag, Truck, ShieldCheck, Sparkles } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import dynamic from "next/dynamic";
+import { X, Minus, Plus, ShoppingBag, Truck, Sparkles } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import CheckoutForm from "./CheckoutForm";
-import OrderSuccessView from "./OrderSuccessView";
 import type { Order } from "@/types/database";
+import SafeImage from "./SafeImage";
+
+const CheckoutForm = dynamic(() => import("./CheckoutForm"), { ssr: false });
+const OrderSuccessView = dynamic(() => import("./OrderSuccessView"), { ssr: false });
 
 export default function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { items, setQty, remove, clear, total } = useCart();
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
   const totalJars = items.reduce((s, i) => s + i.quantity, 0);
+
+  if (!open) return null;
 
   function handleClose() {
     setConfirmedOrder(null);
@@ -18,28 +22,15 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
   }
 
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            key="backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={handleClose}
-            className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md"
-          />
+    <>
+      {/* Backdrop */}
+      <div
+        onClick={handleClose}
+        className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+      />
 
-          {/* Drawer */}
-          <motion.div
-            key="drawer"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="fixed top-0 right-0 bottom-0 z-[101] w-full max-w-lg h-[100dvh] max-h-[100dvh] bg-[#0c1a13] border-l border-gold/25 flex flex-col shadow-2xl overflow-hidden"
-          >
+      {/* Drawer */}
+      <div className="fixed top-0 right-0 bottom-0 z-[101] w-full max-w-lg h-[100dvh] max-h-[100dvh] bg-[#0c1a13] border-l border-gold/25 flex flex-col shadow-2xl overflow-hidden animate-in slide-in-from-right duration-200">
             {/* Header */}
             <div className="flex-shrink-0 flex items-center justify-between p-4 sm:p-5 border-b border-gold/15 bg-gradient-to-r from-forest-400 via-forest-300 to-forest-400">
               <div className="flex items-center gap-3">
@@ -153,17 +144,14 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                           className="relative flex gap-3 p-3.5 rounded-2xl border border-gold/20 bg-forest-400/40 hover:border-gold/35 transition-all shadow-md backdrop-blur-sm"
                         >
                           <div className="relative w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-black/30 border border-gold/20">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
+                            <SafeImage
                               src={item.image || "/products.jpg"}
+                              fallbackSrc="/products.jpg"
                               alt={item.title}
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                const target = e.currentTarget;
-                                if (target.src !== "/products.jpg") {
-                                  target.src = "/products.jpg";
-                                }
-                              }}
+                              fill
+                              quality={70}
+                              sizes="64px"
+                              className="object-cover"
                             />
                           </div>
 
@@ -231,9 +219,7 @@ export default function CartDrawer({ open, onClose }: { open: boolean; onClose: 
                 </>
               )}
             </div>
-          </motion.div>
+          </div>
         </>
-      )}
-    </AnimatePresence>
   );
 }

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 
@@ -26,6 +27,7 @@ const SOCIALS = [
 
 const QUICK_LINKS = [
   { label: "🍯 Shop Honey", href: "/#products" },
+  { label: "🔬 PCSIR Lab Report", href: "/lab-reports" },
   { label: "🏔️ Our Origins", href: "/#story" },
   { label: "ℹ️ About Us", href: "/about" },
   { label: "📜 Our Legacy", href: "/legacy" },
@@ -40,8 +42,7 @@ export default function Footer() {
         {/* Brand */}
         <div className="md:col-span-1">
           <div className="flex items-center gap-3 mb-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/brand-logo.png"
               alt="Jungle Gold Raw Wild Forest Honey Logo"
               className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-contain transition-all duration-300 hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.6)]"
@@ -54,7 +55,7 @@ export default function Footer() {
             </div>
           </div>
           <p className="text-cream/75 text-xs sm:text-sm font-medium mb-1 flex items-center gap-2">
-            <span className="text-gold">🔬</span> Lab tested from PCSIR
+            <span className="text-gold">🔬</span> Lab tested from PCSIR Lahore
           </p>
           <p className="text-cream/50 text-xs mb-2 leading-relaxed">
             Backed by the legacy &amp; trust of Razzaq Pansar Store since 1995.
@@ -135,18 +136,15 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Bottom bar */}
-      <div className="max-w-7xl mx-auto mt-10 sm:mt-12 pt-6 border-t border-gold/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-cream/40 text-xs text-center sm:text-left">
+      {/* Bottom bar (no public admin link) */}
+      <div className="max-w-7xl mx-auto mt-10 sm:mt-12 pt-6 border-t border-gold/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-cream/45 text-xs text-center sm:text-left">
         <p>© {new Date().getFullYear()} Jungle Gold. All rights reserved. | Gujrat, Punjab, Pakistan</p>
         <div className="flex items-center gap-4">
+          <Link href="/lab-reports" className="hover:text-gold transition-colors py-1">Lab Reports</Link>
           <Link href="/about" className="hover:text-gold transition-colors py-1">About</Link>
           <Link href="/legacy" className="hover:text-gold transition-colors py-1">Legacy</Link>
-          <Link href="/admin" className="hover:text-gold transition-colors underline underline-offset-2 py-1">
-            Admin Portal →
-          </Link>
         </div>
       </div>
     </footer>
   );
 }
-

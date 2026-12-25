@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { 
   X, 
   CheckCircle, 
@@ -19,6 +18,7 @@ import { useCart } from "@/context/CartContext";
 import type { Product } from "@/types/database";
 import LeopardsCalculator from "./LeopardsCalculator";
 import type { ShippingCalculationResult } from "@/lib/leopards";
+import SafeImage from "./SafeImage";
 
 interface ProductQuickViewModalProps {
   product: Product | null;
@@ -84,25 +84,15 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
   }
 
   return (
-    <AnimatePresence>
       <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
         {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+        <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
         />
 
         {/* Modal Container */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
-          className="relative w-full max-w-4xl bg-forest-300 border border-gold/30 rounded-3xl shadow-2xl overflow-hidden z-10 my-auto text-cream"
-        >
+        <div className="relative w-full max-w-4xl bg-forest-300 border border-gold/30 rounded-3xl shadow-2xl overflow-hidden z-10 my-auto text-cream animate-in zoom-in-95 duration-200">
           {/* Close Button */}
           <button
             onClick={onClose}
@@ -117,17 +107,14 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
             <div className="flex flex-col gap-3 sm:gap-4">
               {/* Main Image Stage */}
               <div className="relative aspect-[4/3] sm:aspect-square rounded-2xl overflow-hidden bg-black/40 border border-gold/20 group">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={images[activeImgIdx]}
+                <SafeImage
+                  src={images[activeImgIdx] || "/products.jpg"}
+                  fallbackSrc="/products.jpg"
                   alt={product.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  onError={(e) => {
-                    const target = e.currentTarget;
-                    if (target.src !== "/products.jpg") {
-                      target.src = "/products.jpg";
-                    }
-                  }}
+                  fill
+                  quality={80}
+                  sizes="(max-width: 768px) 92vw, 440px"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 
                 {/* Stock Badge */}
@@ -174,17 +161,14 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                           : "border-gold/20 opacity-60 hover:opacity-100"
                       }`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <SafeImage
                         src={img}
+                        fallbackSrc="/products.jpg"
                         alt="thumbnail"
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          const target = e.currentTarget;
-                          if (target.src !== "/products.jpg") {
-                            target.src = "/products.jpg";
-                          }
-                        }}
+                        fill
+                        quality={65}
+                        sizes="64px"
+                        className="object-cover"
                       />
                     </button>
                   ))}
@@ -338,8 +322,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
-    </AnimatePresence>
   );
 }
