@@ -185,7 +185,7 @@ export default function OrderSuccessView({ order, onContinue }: OrderSuccessView
           href={`https://api.whatsapp.com/send?phone=${wa}&text=${waText}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2.5 bg-gradient-to-r from-green-600 via-emerald-600 to-green-500 hover:from-green-500 hover:to-emerald-500 text-white font-black py-4 px-5 rounded-2xl text-sm sm:text-base transition-all hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-green-950/60 border border-green-400/40 cursor-pointer"
+          className="min-h-[48px] flex items-center justify-center gap-2.5 bg-gradient-to-r from-green-700 via-emerald-700 to-green-700 hover:from-green-600 hover:to-emerald-600 text-white font-black py-4 px-5 rounded-2xl text-sm sm:text-base transition-all hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-green-950/60 border border-green-400/40 cursor-pointer"
         >
           <MessageCircle size={22} className="animate-pulse" />
           <span>Chat with Dispatch Team on WhatsApp</span>

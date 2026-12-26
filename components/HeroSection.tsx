@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { MessageCircle, Zap, ChevronDown } from "lucide-react";
 
 function InstagramIcon({ size = 18, className = "" }: { size?: number; className?: string }) {
@@ -28,7 +29,7 @@ export default function HeroSection() {
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden hex-pattern pt-20 pb-12">
-      {/* Background image */}
+      {/* Background image (preloaded LCP hero with high fetchpriority) */}
       <div className="absolute inset-0">
         <Image
           src="/hero-jar.jpg"
@@ -36,8 +37,10 @@ export default function HeroSection() {
           fill
           className="object-cover opacity-35"
           priority
-          quality={75}
-          sizes="100vw"
+          fetchPriority="high"
+          decoding="sync"
+          quality={50}
+          sizes="(max-width: 640px) 192px, 100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-forest/60 via-forest/40 to-forest" />
       </div>
@@ -52,7 +55,7 @@ export default function HeroSection() {
         <a
           href="#products"
           aria-label="Scroll to Products"
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 inline-flex p-2 text-gold hover:text-honey transition-colors"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 inline-flex items-center justify-center min-w-[48px] min-h-[48px] p-2 text-gold hover:text-honey transition-colors"
         >
           <ChevronDown size={24} className="animate-bounce" />
         </a>
@@ -97,7 +100,7 @@ export default function HeroSection() {
               href={`https://api.whatsapp.com/send?phone=${wa}&text=${defaultWaMsg}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-green-600 hover:bg-green-500 text-white font-bold py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 shadow-md shadow-green-900/30"
+              className="min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-green-700 hover:bg-green-600 text-white font-bold py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 shadow-md shadow-green-900/30"
             >
               <MessageCircle size={17} className="flex-shrink-0" />
               <span className="truncate">WhatsApp</span>
@@ -107,7 +110,7 @@ export default function HeroSection() {
               href={`https://ig.me/m/${ig}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-90 text-white font-bold py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 shadow-md shadow-pink-900/30"
+              className="min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-90 text-white font-bold py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 shadow-md shadow-pink-900/30"
             >
               <InstagramIcon size={17} className="flex-shrink-0" />
               <span className="truncate">Instagram</span>
@@ -117,7 +120,7 @@ export default function HeroSection() {
               href={`https://m.me/${fb}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 shadow-md shadow-blue-900/30"
+              className="min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 sm:py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-sm transition-all hover:scale-105 active:scale-95 shadow-md shadow-blue-900/30"
             >
               <FacebookIcon size={17} className="flex-shrink-0" />
               <span className="truncate">Messenger</span>
@@ -129,16 +132,16 @@ export default function HeroSection() {
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center w-full max-w-sm sm:max-w-none mx-auto">
           <a
             href="#products"
-            className="w-full sm:w-auto bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:via-yellow-300 hover:to-amber-400 text-stone-950 font-black px-8 py-4 rounded-full text-base sm:text-lg hover:scale-105 active:scale-95 transition-all text-center shadow-xl shadow-amber-500/40 border border-yellow-200/80 cursor-pointer"
+            className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:via-yellow-300 hover:to-amber-400 text-stone-950 font-black px-8 py-4 rounded-full text-base sm:text-lg hover:scale-105 active:scale-95 transition-all text-center shadow-xl shadow-amber-500/40 border border-yellow-200/80 cursor-pointer"
           >
-            🍯 Explore Products
+            🍯 Order Cash on Delivery
           </a>
-          <a
-            href="#story"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 glass-card border border-gold/30 text-cream/80 hover:text-gold hover:border-gold/60 font-medium px-6 py-3.5 sm:py-4 rounded-full text-sm transition-all text-center"
+          <Link
+            href="/blog/pure-raw-honey-pakistan-buying-guide"
+            className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 glass-card border border-gold/30 text-cream/85 hover:text-gold hover:border-gold/60 font-medium px-6 py-3.5 sm:py-4 rounded-full text-sm transition-all text-center"
           >
-            Our Story →
-          </a>
+            Purity Guide (2026) →
+          </Link>
         </div>
 
         {/* Trust stats */}

@@ -35,7 +35,7 @@ export default function StickyMobileBar() {
 
         <button
           onClick={handleOrderClick}
-          className="flex-1 min-h-[46px] bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:via-yellow-300 hover:to-amber-400 text-stone-950 font-black px-4 py-2.5 rounded-xl shadow-lg shadow-amber-500/40 border border-yellow-200/80 flex items-center justify-center gap-2 text-sm cursor-pointer transition-all"
+          className="flex-1 min-h-[48px] bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:via-yellow-300 hover:to-amber-400 text-stone-950 font-black px-4 py-2.5 rounded-xl shadow-lg shadow-amber-500/40 border border-yellow-200/80 flex items-center justify-center gap-2 text-sm cursor-pointer transition-all"
         >
           <ShoppingBag size={17} />
           <span>{count > 0 ? `Checkout (${count})` : "Order Now (COD)"}</span>

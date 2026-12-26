@@ -111,10 +111,17 @@ export default function PcsirLabReportSection({
               {/* Table 1: Analytical Results */}
               <div className="glass-card-dark rounded-2xl p-5 sm:p-6 border border-gold/30 shadow-xl">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-cream flex items-center gap-2">
-                    <FileCheck2 size={20} className="text-gold" />
-                    <span>Analytical Chemical Results</span>
-                  </h3>
+                  {standalonePage ? (
+                    <h2 className="font-serif text-xl sm:text-2xl font-bold text-cream flex items-center gap-2">
+                      <FileCheck2 size={20} className="text-gold" />
+                      <span>Analytical Chemical Results</span>
+                    </h2>
+                  ) : (
+                    <h3 className="font-serif text-xl sm:text-2xl font-bold text-cream flex items-center gap-2">
+                      <FileCheck2 size={20} className="text-gold" />
+                      <span>Analytical Chemical Results</span>
+                    </h3>
+                  )}
                   <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
                     {PCSIR_LAB_REPORT.srNo}
                   </span>
@@ -172,9 +179,15 @@ export default function PcsirLabReportSection({
 
               {/* Table 2: Official Certificate Metadata */}
               <div className="glass-card rounded-2xl p-5 sm:p-6 border border-gold/20">
-                <h3 className="font-serif text-lg sm:text-xl font-bold text-cream mb-3">
-                  Official Certificate Details
-                </h3>
+                {standalonePage ? (
+                  <h2 className="font-serif text-lg sm:text-xl font-bold text-cream mb-3">
+                    Official Certificate Details
+                  </h2>
+                ) : (
+                  <h3 className="font-serif text-lg sm:text-xl font-bold text-cream mb-3">
+                    Official Certificate Details
+                  </h3>
+                )}
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs sm:text-sm border-collapse">
                     <tbody className="divide-y divide-white/10">
@@ -275,16 +288,22 @@ export default function PcsirLabReportSection({
                 <div className="flex items-start gap-3">
                   <ShieldCheck size={22} className="text-gold flex-shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="font-serif font-bold text-cream text-base mb-1">
-                      Backed by Rs. 50,000 Purity Guarantee
-                    </h4>
+                    {standalonePage ? (
+                      <h3 className="font-serif font-bold text-cream text-base mb-1">
+                        Backed by Rs. 50,000 Purity Guarantee
+                      </h3>
+                    ) : (
+                      <h4 className="font-serif font-bold text-cream text-base mb-1">
+                        Backed by Rs. 50,000 Purity Guarantee
+                      </h4>
+                    )}
                     <p className="text-cream/65 text-xs leading-relaxed mb-3">
                       If an accredited lab proves adulteration in any sealed Jungle
                       Gold jar, we refund 100% of your order and pay Rs. 50,000.
                     </p>
                     <Link
                       href="/#products"
-                      className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-stone-950 font-black px-4 py-2 rounded-full text-xs hover:scale-105 transition-transform"
+                      className="min-h-[48px] inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-stone-950 font-black px-5 py-3 rounded-full text-xs hover:scale-105 transition-transform"
                     >
                       <span>Order Lab-Certified Honey</span>
                       <ArrowRight size={13} />

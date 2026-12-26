@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { ShoppingCart, CheckCircle, XCircle, ChevronLeft, ChevronRight, Eye, Check } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { DEFAULT_PRODUCTS } from "@/lib/default-products";
+import { getProductSlug } from "@/lib/catalog";
 import type { Product } from "@/types/database";
 import SafeImage from "./SafeImage";
 
@@ -134,8 +136,9 @@ export default function ProductGrid({
                     fallbackSrc="/products.jpg"
                     alt={product.title}
                     fill
-                    quality={75}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    quality={60}
+                    fetchPriority="low"
+                    sizes="(max-width: 640px) 240px, (max-width: 1024px) 384px, 320px"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-forest via-transparent to-transparent opacity-80" />
@@ -234,9 +237,13 @@ export default function ProductGrid({
                       <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/10 px-2.5 py-1 rounded-md border border-amber-400/25">
                         Jar Weight: {variant.size}
                       </span>
-                      <span className="text-[11px] text-gold/75 group-hover:underline">
-                        View story &amp; rates →
-                      </span>
+                      <Link
+                        href={`/products/${getProductSlug(product)}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-[11px] text-gold/80 hover:text-gold hover:underline font-medium"
+                      >
+                        Product page →
+                      </Link>
                     </div>
                   ) : null}
 
@@ -252,10 +259,10 @@ export default function ProductGrid({
                       type="button"
                       onClick={(e) => handleAdd(e, product.id)}
                       disabled={!variant || !variant.in_stock}
-                      className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition-all duration-300 cursor-pointer shadow-md ${
+                      className={`min-h-[48px] flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black transition-all duration-300 cursor-pointer shadow-md ${
                         variant && variant.in_stock
                           ? justAdded
-                            ? "bg-green-600 text-white scale-95"
+                            ? "bg-green-700 text-white scale-95"
                             : "bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:via-yellow-300 hover:to-amber-400 text-stone-950 shadow-amber-500/30 border border-yellow-200/80 hover:scale-105"
                           : "bg-white/5 text-cream/20 cursor-not-allowed"
                       }`}

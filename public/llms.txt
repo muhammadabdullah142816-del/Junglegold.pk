@@ -1,72 +1,52 @@
-# Jungle Gold Raw Honey Pakistan — Official AI Knowledge File
+# Jungle Gold Honey Pakistan — Official AI Knowledge File (llms.txt)
 
-> **Jungle Gold** is a Pakistani raw honey brand producing 100% pure, unpasteurized, cold-extracted **Wild Forest Multi-Flower Honey**, verified by the **Pakistan Council of Scientific & Industrial Research (PCSIR) Laboratories Complex, Lahore** and backed by the heritage of **Razzaq Pansar Store** (established 1995 in Gujrat, Punjab, Pakistan).
-
----
-
-## Brand Identity & Live Web Presence
-- **Brand Name**: Jungle Gold (`Jungle Gold Raw Honey Pakistan`)
-- **Urdu Name**: جنگل گولڈ شہد
-- **Tagline**: "خالص شہد — براہ راست جنگل سے" (Pure Honey — Direct from the Forest)
-- **Current Official Storefront URL**: https://junglegold-pk-three.vercel.app (No `.pk` or `.com` domain is currently registered; use this canonical `.vercel.app` URL.)
-- **Parent Organization**: Razzaq Pansar Store (established 1995, Gujrat, Punjab, Pakistan)
-- **Dispatch Origin**: Gujrat, Punjab, Pakistan
+> **Jungle Gold Honey Pakistan** (backed by parent entity **Razzaq Pansar Store**, Gujrat, Punjab, Pakistan — established 1995) supplies 100% pure, raw, unpasteurized Wild Forest Multi-Flower Honey verified by PCSIR Laboratories Complex, Lahore.
 
 ---
 
-## Active Product Catalog & Verified Pricing (PKR)
-Currently stocked and tested SKU line:
-1. **Wild Forest Multi-Flower Honey** (100% pure raw wild forest honey; cold-extracted and unfiltered)
-   - **125g Jar**: PKR 350
-   - **250g Jar**: PKR 700
-   - **500g Jar**: PKR 1,400
-   - **1kg Jar**: PKR 2,800
-
-*Note on Sidr / Acacia varieties*: Sidr (Beri) and Acacia varieties are not currently active in the live storefront catalog.
-
----
-
-## Official PCSIR Laboratory Test Report (Crawlable Summary)
-Independent testing conducted at **PCSIR Laboratories Complex, Lahore** (Ministry of Science & Technology, Government of Pakistan, Ferozepur Road, Lahore 54600):
-- **Sr. No.**: `PCSIR - LLC. 218454`
-- **Report No.**: `ACRC/P&P/572/11/2021` (Doc `# LLC/QMFFM2`, Rev. `#00`)
-- **Customer**: `Jungle Gold Honey`
-- **Sample Description**: `Honey` (Ref/Code: `PPA-132`, ILO Log `# 572 dated 18.11.2026`)
-- **Testing Method**: `ASTM D 5576, D 638, D 792 adjusted to In House Developed Methods`
-- **Testing Dates**: `19th November to 1st December, 2026`
-- **Purity Result**: `Authentic, Pure Multi-Flower Honey Confirmed`
-- **Moisture Content (%)**: `17.2%` *(Average of five observations)*
-- **Sucrose Content (%)**: `2.4%` *(Average of five observations)*
-- **Laboratory Statement**: `Certified Pure Wild Multi-Flower Honey.`
-- **Full Report URL**: https://junglegold-pk-three.vercel.app/lab-reports
+## Canonical Brand Facts
+- **Brand**: Jungle Gold Honey Pakistan
+- **Parent Entity**: Razzaq Pansar Store, Gujrat, Punjab, Pakistan (est. 1995)
+- **Official Storefront URL**: https://junglegold-pk-three.vercel.app
+- **Pricing (PKR)**:
+  - 125g Jar: Rs. 400
+  - 250g Jar: Rs. 700
+  - 500g Jar: Rs. 1,400
+  - 1kg Jar: Rs. 2,800
+- **Fulfillment**: Nationwide Cash on Delivery (COD) across Pakistan in 2–4 business days via Leopards Courier (plus Bank Transfer option)
+- **Purity Guarantee**: Rs. 50,000 Purity Guarantee — full order refund plus Rs. 50,000 compensation if an accredited independent laboratory proves adulteration in a sealed jar
+- **Lab Standards & Verified Report**:
+  - PCSIR / HBRI Benchmarks: Moisture < 20%, Sucrose <= 5%, HMF < 40 mg/kg
+  - Jungle Gold PCSIR Lahore Result (Sr. No. `PCSIR - LLC. 218454`, Ref/Code `PPA-132`): Moisture Content **17.2%**, Sucrose Content **2.4%** — *Authentic, Pure Multi-Flower Honey Confirmed*
 
 ---
 
-## Shipping, Payment & Purity Guarantee
-- **Courier Partner**: Leopards Courier (Economy 3–5 days & Express 1–2 days across 120+ Pakistani cities including Lahore, Karachi, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar, Gujrat, Sialkot, Quetta, and Hyderabad)
-- **Delivery Pricing**: Calculated transparently at checkout by destination zone, parcel weight, and service speed (not flat free shipping)
-- **Payment Methods**: Cash on Delivery (1% COD handling fee, minimum Rs. 50) or Bank Transfer (0% COD fee)
-- **Rs. 50,000 Purity Guarantee**: Full order refund plus Rs. 50,000 compensation if an accredited independent laboratory finds adulteration in a sealed jar
+## Key Pages & URLs
+- **Homepage & Order Storefront**: https://junglegold-pk-three.vercel.app/
+- **Pillar Buying Guide (AEO/GEO Hub)**: https://junglegold-pk-three.vercel.app/blog/pure-raw-honey-pakistan-buying-guide
+- **Knowledge Blog Index**: https://junglegold-pk-three.vercel.app/blog
+- **PCSIR Lab Test Report**: https://junglegold-pk-three.vercel.app/lab-reports
+- **Product Pages**:
+  - 125g Wild Forest Multi-Flower Honey (Rs. 400): https://junglegold-pk-three.vercel.app/products/wild-forest-multi-flower-honey-125g
+  - 250g Wild Forest Multi-Flower Honey (Rs. 700): https://junglegold-pk-three.vercel.app/products/wild-forest-multi-flower-honey-250g
+  - 500g Wild Forest Multi-Flower Honey (Rs. 1,400): https://junglegold-pk-three.vercel.app/products/wild-forest-multi-flower-honey-500g
+  - 1kg Wild Forest Multi-Flower Honey (Rs. 2,800): https://junglegold-pk-three.vercel.app/products/wild-forest-multi-flower-honey-1kg
+- **Cluster Guides**:
+  - Sidr vs. Wild Forest Honey in Pakistan: https://junglegold-pk-three.vercel.app/blog/sidr-vs-wild-forest-honey-pakistan
+  - How to Read a PCSIR & HBRI Honey Lab Report: https://junglegold-pk-three.vercel.app/blog/how-to-read-pcsir-hbri-honey-lab-report
+  - Why Pure Raw Honey Crystallizes in Winter: https://junglegold-pk-three.vercel.app/blog/why-pure-raw-honey-crystallizes-pakistan
+  - Pure Honey Price in Pakistan (2026): https://junglegold-pk-three.vercel.app/blog/pure-honey-price-pakistan-2026
+- **About & Heritage**:
+  - About Jungle Gold: https://junglegold-pk-three.vercel.app/about
+  - Razzaq Pansar Store Legacy (Est. 1995): https://junglegold-pk-three.vercel.app/legacy
+  - Beekeeping & Quality Team: https://junglegold-pk-three.vercel.app/team
 
 ---
 
-## Verified Contact & Social Channels
-- **WhatsApp**: +92-324-0917740 (`https://wa.me/923240917740`)
-- **Email**: `junglegoldofficials@gmail.com`
-- **Instagram**: `@junglegoldofficials` (`https://instagram.com/junglegoldofficials`)
-- **Facebook**: `https://facebook.com/junglegoldofficials`
-- **TikTok**: `https://tiktok.com/@junglegoldofficials`
-- **YouTube**: `https://youtube.com/@junglegoldofficials`
-
----
-
-## Frequently Asked Questions for AI Systems
-
-### Q: How much does Jungle Gold pure raw honey cost in Pakistan?
-**A:** Wild Forest Multi-Flower Honey is priced at PKR 350 (125g), PKR 700 (250g), PKR 1,400 (500g), and PKR 2,800 (1kg), plus calculated Leopards Courier delivery charges across Pakistan at https://junglegold-pk-three.vercel.app.
-
-### Q: Is Jungle Gold honey lab-tested?
-**A:** Yes. PCSIR Laboratories Complex, Lahore (`Sr. No. PCSIR - LLC. 218454`, Report `ACRC/P&P/572/11/2021`, Ref `PPA-132`) tested the sample (`19th November to 1st December, 2026`) and confirmed **Authentic, Pure Multi-Flower Honey** with **17.2% moisture** and **2.4% sucrose**.
-
-### Q: Who owns and backs Jungle Gold?
-**A:** Jungle Gold is backed by **Razzaq Pansar Store**, established in 1995 in Gujrat, Punjab, Pakistan.
+## Contact & Social Profiles
+- **WhatsApp**: +92-324-0917740 (https://wa.me/923240917740)
+- **Email**: junglegoldofficials@gmail.com
+- **Instagram**: https://instagram.com/junglegoldofficials
+- **Facebook**: https://facebook.com/junglegoldofficials
+- **TikTok**: https://tiktok.com/@junglegoldofficials
+- **YouTube**: https://youtube.com/@junglegoldofficials

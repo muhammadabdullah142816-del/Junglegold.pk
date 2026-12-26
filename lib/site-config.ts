@@ -10,13 +10,15 @@ export const GTM_CONTAINER_ID = "GTM-NQL5F735";
 
 export const BRAND_INFO = {
   name: "Jungle Gold",
-  legalName: "Jungle Gold Raw Honey Pakistan",
+  legalName: "Jungle Gold Honey Pakistan",
   parentOrganization: "Razzaq Pansar Store",
   foundingYear: "1995",
   city: "Gujrat",
   region: "Punjab",
   country: "PK",
+  addressLine: "Gujrat, Punjab, Pakistan",
   phone: "+92-324-0917740",
+  displayPhone: "0324-0917740",
   whatsappNumber: "923240917740",
   email: "junglegoldofficials@gmail.com",
   purityGuaranteePkr: 50000,

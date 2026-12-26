@@ -1,5 +1,6 @@
 import React from "react";
 import type { Product } from "@/types/database";
+import { getProductSlug } from "@/lib/catalog";
 import { SITE_URL, BRAND_INFO, PCSIR_LAB_REPORT } from "@/lib/site-config";
 
 export default function ProductSchema({ products }: { products: Product[] }) {
@@ -10,12 +11,8 @@ export default function ProductSchema({ products }: { products: Product[] }) {
   const priceValidUntil = nextYear.toISOString().split("T")[0];
 
   const schemas = products.map((product) => {
-    const minPrice = product.variants?.length
-      ? Math.min(...product.variants.map((v) => v.price))
-      : 350;
-    const maxPrice = product.variants?.length
-      ? Math.max(...product.variants.map((v) => v.price))
-      : 2800;
+    const primaryVariant = product.variants?.[0] || { size: "500g", price: 1400, in_stock: true };
+    const productUrl = `${SITE_URL}/products/${getProductSlug(product)}`;
 
     const rawImages = product.images && product.images.length > 0 ? product.images : ["/products.jpg"];
     const absoluteImages = rawImages.map((img) =>
@@ -23,17 +20,17 @@ export default function ProductSchema({ products }: { products: Product[] }) {
     );
 
     const hasInStock = product.variants?.some((v) => v.in_stock) ?? true;
-    const primarySize = product.variants?.[0]?.size || "Standard";
+    const primarySize = primaryVariant.size || "Standard";
 
     return {
       "@context": "https://schema.org",
       "@type": "Product",
-      "@id": `${SITE_URL}/#product-${product.id}`,
+      "@id": `${productUrl}#product`,
       name: product.title,
       image: absoluteImages,
       description:
         product.description ||
-        `100% pure raw wild multi-flower honey (${primarySize}), verified by PCSIR Laboratories Complex, Lahore (${PCSIR_LAB_REPORT.results.moistureContentPercent}% moisture, ${PCSIR_LAB_REPORT.results.sucroseContentPercent}% sucrose). Delivered across Pakistan via Leopards Courier.`,
+        `100% pure raw wild multi-flower honey (${primarySize}), verified by PCSIR Laboratories Complex, Lahore (${PCSIR_LAB_REPORT.results.moistureContentPercent}% moisture, ${PCSIR_LAB_REPORT.results.sucroseContentPercent}% sucrose). Delivered across Pakistan via Cash on Delivery.`,
       sku: `JG-${product.id.replace(/[^a-zA-Z0-9]/g, "").substring(0, 8).toUpperCase()}`,
       mpn: `JUNGLEGOLD-${product.id.replace(/[^a-zA-Z0-9]/g, "").substring(0, 6).toUpperCase()}`,
       brand: {
@@ -44,7 +41,7 @@ export default function ProductSchema({ products }: { products: Product[] }) {
       additionalProperty: [
         {
           "@type": "PropertyValue",
-          name: "PCSIR Report No.",
+          name: "PCSIR Report Ref",
           value: PCSIR_LAB_REPORT.reportNo,
         },
         {
@@ -59,17 +56,44 @@ export default function ProductSchema({ products }: { products: Product[] }) {
         },
       ],
       offers: {
-        "@type": "AggregateOffer",
+        "@type": "Offer",
+        url: productUrl,
         priceCurrency: "PKR",
-        lowPrice: minPrice,
-        highPrice: maxPrice,
+        price: String(primaryVariant.price),
         priceValidUntil,
-        offerCount: product.variants?.length || 1,
         availability: hasInStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-        url: `${SITE_URL}/#products`,
         seller: {
           "@type": "Organization",
+          "@id": `${SITE_URL}/#organization`,
           name: BRAND_INFO.legalName,
+          url: SITE_URL,
+        },
+        shippingDetails: {
+          "@type": "OfferShippingDetails",
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: "250",
+            currency: "PKR",
+          },
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "PK",
+          },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: {
+              "@type": "QuantitativeValue",
+              minValue: 0,
+              maxValue: 1,
+              unitCode: "DAY",
+            },
+            transitTime: {
+              "@type": "QuantitativeValue",
+              minValue: 2,
+              maxValue: 4,
+              unitCode: "DAY",
+            },
+          },
         },
       },
       aggregateRating: {

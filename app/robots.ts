@@ -6,41 +6,28 @@ export default function robots(): MetadataRoute.Robots {
 
   return {
     rules: [
-      // Main rule: allow all public pages, block admin and raw API
       {
         userAgent: "*",
         allow: "/",
         disallow: ["/admin/", "/api/", "/_next/"],
       },
-      // AI/GEO bots — allow everything including /api/keepalive for context
       {
         userAgent: [
+          "Googlebot",
+          "Bingbot",
           "GPTBot",
-          "PerplexityBot",
+          "OAI-SearchBot",
           "ClaudeBot",
+          "Claude-SearchBot",
+          "PerplexityBot",
           "Google-Extended",
-          "Amazonbot",
-          "anthropic-ai",
-          "Bytespider",
-          "CCBot",
           "ChatGPT-User",
-          "cohere-ai",
-          "Diffbot",
-          "FacebookBot",
-          "facebookexternalhit",
-          "ImagesiftBot",
-          "omgili",
-          "omgilibot",
+          "anthropic-ai",
+          "Applebot",
+          "DuckDuckBot",
         ],
         allow: "/",
-        disallow: ["/admin/"],
-      },
-      // Standard search engine bots — full access
-      {
-        userAgent: ["Googlebot", "Bingbot", "DuckDuckBot", "Applebot", "Yandex", "Baidu"],
-        allow: "/",
-        disallow: ["/admin/"],
-        crawlDelay: 1,
+        disallow: ["/admin/", "/api/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

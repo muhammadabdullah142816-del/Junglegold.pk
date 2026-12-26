@@ -27,12 +27,13 @@ const SOCIALS = [
 
 const QUICK_LINKS = [
   { label: "🍯 Shop Honey", href: "/#products" },
+  { label: "📖 Buying Guide (2026)", href: "/blog/pure-raw-honey-pakistan-buying-guide" },
+  { label: "📝 Knowledge Blog", href: "/blog" },
   { label: "🔬 PCSIR Lab Report", href: "/lab-reports" },
   { label: "🏔️ Our Origins", href: "/#story" },
   { label: "ℹ️ About Us", href: "/about" },
   { label: "📜 Our Legacy", href: "/legacy" },
   { label: "👥 Our Team", href: "/team" },
-  { label: "📞 Contact", href: "/#contact" },
 ];
 
 export default function Footer() {
@@ -50,22 +51,22 @@ export default function Footer() {
               height={64}
             />
             <div>
-              <div className="font-serif text-2xl sm:text-3xl font-bold text-gold">Jungle Gold</div>
-              <div className="text-cream/40 text-[10px] sm:text-xs tracking-widest uppercase mt-0.5">Raw Wild Forest Honey</div>
+              <div className="font-serif text-xl sm:text-2xl font-bold text-gold">Jungle Gold Honey Pakistan</div>
+              <div className="text-cream/65 text-[10px] sm:text-xs tracking-widest uppercase mt-0.5">Raw Wild Forest Honey</div>
             </div>
           </div>
           <p className="text-cream/75 text-xs sm:text-sm font-medium mb-1 flex items-center gap-2">
             <span className="text-gold">🔬</span> Lab tested from PCSIR Lahore
           </p>
-          <p className="text-cream/50 text-xs mb-2 leading-relaxed">
-            Backed by the legacy &amp; trust of Razzaq Pansar Store since 1995.
+          <p className="text-cream/55 text-xs mb-2 leading-relaxed">
+            Parent Entity: Razzaq Pansar Store, Gujrat, Punjab, Pakistan (est. 1995).
           </p>
           <p className="text-gold/80 text-xs sm:text-sm italic font-serif">خالص شہد — براہ راست جنگل سے</p>
         </div>
 
         {/* Quick Links */}
         <nav aria-label="Footer Navigation" className="md:col-span-1">
-          <h3 className="font-serif text-base sm:text-lg font-bold text-cream mb-3 sm:mb-5">Quick Links</h3>
+          <h2 className="font-serif text-base sm:text-lg font-bold text-cream mb-3 sm:mb-5">Quick Links</h2>
           <ul className="flex flex-col gap-2.5">
             {QUICK_LINKS.map((link) => (
               <li key={link.label}>
@@ -82,7 +83,7 @@ export default function Footer() {
 
         {/* Contact */}
         <div className="md:col-span-1">
-          <h3 className="font-serif text-base sm:text-lg font-bold text-cream mb-3 sm:mb-5">Get in Touch</h3>
+          <h2 className="font-serif text-base sm:text-lg font-bold text-cream mb-3 sm:mb-5">Get in Touch</h2>
           <div className="flex flex-col gap-3 sm:gap-4">
             <a
               href="mailto:junglegoldofficials@gmail.com"
@@ -97,11 +98,10 @@ export default function Footer() {
             </div>
             <a
               href="tel:+923240917740"
-              className="flex items-center gap-3 text-cream/70 hover:text-gold transition-colors text-xs sm:text-sm py-1"
-              aria-label="Call Jungle Gold: 0324-0917740"
+              className="flex items-center gap-3 text-cream/75 hover:text-gold transition-colors text-xs sm:text-sm py-1"
             >
               <Phone size={16} className="text-gold flex-shrink-0" />
-              Call: 0324-0917740
+              Call: +92-324-0917740
             </a>
             <a
               href="https://wa.me/923240917740"
@@ -117,7 +117,7 @@ export default function Footer() {
 
         {/* Social links */}
         <div className="md:col-span-1">
-          <h3 className="font-serif text-base sm:text-lg font-bold text-cream mb-3 sm:mb-5">Follow Us</h3>
+          <h2 className="font-serif text-base sm:text-lg font-bold text-cream mb-3 sm:mb-5">Follow Us</h2>
           <div className="grid grid-cols-2 gap-2 sm:gap-3">
             {SOCIALS.map((s) => (
               <a
@@ -137,7 +137,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom bar (no public admin link) */}
-      <div className="max-w-7xl mx-auto mt-10 sm:mt-12 pt-6 border-t border-gold/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-cream/45 text-xs text-center sm:text-left">
+      <div className="max-w-7xl mx-auto mt-10 sm:mt-12 pt-6 border-t border-gold/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-cream/65 text-xs text-center sm:text-left">
         <p>© {new Date().getFullYear()} Jungle Gold. All rights reserved. | Gujrat, Punjab, Pakistan</p>
         <div className="flex items-center gap-4">
           <Link href="/lab-reports" className="hover:text-gold transition-colors py-1">Lab Reports</Link>

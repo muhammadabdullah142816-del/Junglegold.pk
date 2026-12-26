@@ -19,7 +19,7 @@ export default function FAQSchema() {
         name: "What is the price of Jungle Gold pure raw honey in Pakistan?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Jungle Gold Wild Forest Multi-Flower Honey is available in four jar sizes: 125g for PKR 350, 250g for PKR 700, 500g for PKR 1,400, and 1kg for PKR 2,800. Delivery charges are calculated live at checkout based on destination city and Leopards Courier service tier (Economy or Express), plus a 1% COD fee (minimum Rs. 50) for Cash on Delivery orders.",
+          text: "Jungle Gold Wild Forest Multi-Flower Honey is available in four jar sizes: 125g for PKR 400, 250g for PKR 700, 500g for PKR 1,400, and 1kg for PKR 2,800. Delivery charges are calculated live at checkout based on destination city and Leopards Courier service tier (Economy or Express), plus a 1% COD fee (minimum Rs. 50) for Cash on Delivery orders.",
         },
       },
       {

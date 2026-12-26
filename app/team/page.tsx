@@ -6,6 +6,7 @@ import { fetchOperators } from "@/lib/api";
 import type { Operator } from "@/types/database";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SafeImage from "@/components/SafeImage";
 
 export default function TeamPage() {
   const [operators, setOperators] = useState<Operator[]>([]);
@@ -61,17 +62,13 @@ export default function TeamPage() {
                   {/* Photo */}
                   <div className="relative h-72 overflow-hidden bg-white/5">
                     {op.image_url ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
+                      <SafeImage
                         src={op.image_url}
+                        fallbackSrc="/harvest.jpg"
                         alt={op.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        onError={(e) => {
-                          const target = e.currentTarget;
-                          if (target.src !== "/harvest.jpg") {
-                            target.src = "/harvest.jpg";
-                          }
-                        }}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 350px"
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
@@ -85,7 +82,7 @@ export default function TeamPage() {
 
                   {/* Info */}
                   <div className="p-6 text-center -mt-8 relative">
-                    <h3 className="font-serif text-xl font-bold text-cream mb-1">{op.name}</h3>
+                    <h2 className="font-serif text-xl font-bold text-cream mb-1">{op.name}</h2>
                     <p className="text-gold text-sm font-semibold uppercase tracking-wider mb-3">{op.role}</p>
                     <div className="gold-divider max-w-[60px] mx-auto mb-3" />
                     <p className="text-cream/60 text-sm leading-relaxed">{op.description}</p>

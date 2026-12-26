@@ -1,28 +1,10 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
-import OrganizationSchema from "@/components/schema/OrganizationSchema";
-import FAQSchema from "@/components/schema/FAQSchema";
-import WebsiteSchema from "@/components/schema/WebsiteSchema";
 import StickyMobileBar from "@/components/StickyMobileBar";
 import HoneyBackground from "@/components/HoneyBackground";
 import { SITE_URL, GTM_CONTAINER_ID, BRAND_INFO } from "@/lib/site-config";
-
-
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -55,13 +37,6 @@ export const metadata: Metadata = {
     "خالص شہد پاکستان",
     "قدرتی شہد جنگل",
   ],
-  alternates: {
-    canonical: SITE_URL,
-    languages: {
-      "en-pk": SITE_URL,
-      "x-default": SITE_URL,
-    },
-  },
   robots: {
     index: true,
     follow: true,
@@ -141,7 +116,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-PK" className={`${playfair.variable} ${inter.variable}`}>
+    <html lang="en-PK">
       <head>
         {/* Geo tags */}
         <meta name="geo.region" content="PK" />
@@ -150,18 +125,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="ICBM" content="32.5742, 74.0754" />
         <meta name="geo.country" content="PK" />
 
-        {/* hreflang */}
-        <link rel="alternate" hrefLang="en-pk" href={SITE_URL} />
-        <link rel="alternate" hrefLang="x-default" href={SITE_URL} />
-
-        {/* Preconnect to Supabase storage for faster product image loads */}
-        <link rel="preconnect" href="https://jaqvvehsroxfvdavqdvy.supabase.co" crossOrigin="anonymous" />
+        {/* DNS prefetch to Supabase storage for product image loads */}
         <link rel="dns-prefetch" href="https://jaqvvehsroxfvdavqdvy.supabase.co" />
-
-        {/* Structured Data */}
-        <OrganizationSchema />
-        <FAQSchema />
-        <WebsiteSchema />
       </head>
       <body className="pb-28 md:pb-0 bg-forest text-cream min-h-screen relative overflow-x-hidden">
         <noscript>
@@ -172,19 +137,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
-        <Script id="gtm-bootstrap" strategy="afterInteractive">
+        <Script id="gtm-bootstrap" strategy="lazyOnload">
           {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+            (function(){
+              var loaded = false;
+              function loadGtm() {
+                if (loaded) return;
+                loaded = true;
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){window.dataLayer.push(arguments);}
+                gtag('js', new Date());
+                window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}';
+                document.head.appendChild(s);
+              }
+              ['pointerdown','keydown','scroll','touchstart'].forEach(function(ev){
+                window.addEventListener(ev, loadGtm, { once: true, passive: true });
+              });
+              setTimeout(loadGtm, 3500);
+            })();
           `}
         </Script>
-        <Script
-          id="gtm-loader"
-          src={`https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`}
-          strategy="lazyOnload"
-        />
         <HoneyBackground />
         <CartProvider>
           <div className="relative z-10">{children}</div>

@@ -34,8 +34,8 @@
   --color-honey-300: #c4861a;
 
   /* ── Typography ─────────────────────────── */
-  --font-serif: var(--font-playfair), Georgia, serif;
-  --font-sans:  var(--font-inter), system-ui, sans-serif;
+  --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans:  ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* ── Shadows ────────────────────────────── */
   --shadow-gold-glow:    0 0 30px rgba(212,175,55,0.4);
@@ -186,6 +186,18 @@ body {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(212,175,55,0.25);
+}
+
+@media (max-width: 768px) {
+  .glass-card,
+  .glass-card-dark {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: linear-gradient(135deg, rgba(18,54,37,0.92) 0%, rgba(10,31,21,0.96) 100%);
+  }
+  .gold-shimmer {
+    animation: none;
+  }
 }
 
 /* Gold divider */

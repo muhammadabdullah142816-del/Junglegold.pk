@@ -1,4 +1,3 @@
-"use client";
 import Image from "next/image";
 
 interface HoneyQRCodeProps {
@@ -6,15 +5,12 @@ interface HoneyQRCodeProps {
   className?: string;
 }
 
-// Uses the original uploaded QR PNG directly — zero re-rendering, guaranteed scannable.
-// All honey theming is pure CSS wrapper only.
 export default function HoneyQRCode({ size = 220, className = "" }: HoneyQRCodeProps) {
   return (
     <div
       className={`relative inline-block ${className}`}
       style={{ width: size, height: size }}
     >
-      {/* Honey gradient outer ring */}
       <div
         className="absolute inset-0 rounded-2xl"
         style={{
@@ -25,7 +21,6 @@ export default function HoneyQRCode({ size = 220, className = "" }: HoneyQRCodeP
           borderRadius: "16px",
         }}
       >
-        {/* Warm inner background */}
         <div
           className="w-full h-full flex items-center justify-center"
           style={{
@@ -34,7 +29,6 @@ export default function HoneyQRCode({ size = 220, className = "" }: HoneyQRCodeP
             padding: "8px",
           }}
         >
-          {/* Original QR PNG — untouched pixel data, always scannable */}
           <Image
             src="/qr-original.png"
             alt="Scan to watch wild honey harvesting videos"
@@ -44,12 +38,10 @@ export default function HoneyQRCode({ size = 220, className = "" }: HoneyQRCodeP
               display: "block",
               imageRendering: "pixelated",
             }}
-            priority
           />
         </div>
       </div>
 
-      {/* Corner amber glow dots */}
       {(
         [
           { top: "-6px", left: "-6px" },

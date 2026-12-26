@@ -14,11 +14,11 @@ export default function Navbar() {
 
   const links = [
     { href: "/#products", label: "Products", icon: "🍯" },
+    { href: "/blog/pure-raw-honey-pakistan-buying-guide", label: "Buying Guide", icon: "📖" },
     { href: "/lab-reports", label: "Lab Report", icon: "🔬" },
     { href: "/#story", label: "Our Story", icon: "🌿" },
     { href: "/legacy", label: "Legacy", icon: "📜" },
     { href: "/team", label: "Our Team", icon: "👥" },
-    { href: "/#reviews", label: "Reviews", icon: "⭐" },
     { href: "/#contact", label: "Contact", icon: "📍" },
   ];
 
@@ -97,11 +97,11 @@ export default function Navbar() {
 
             {/* Quick WhatsApp Action inside Mobile Menu */}
             <a
-              href="https://wa.me/923240917740?text=Hi%20Jungle%20Gold!%20I%20want%20to%20order%20pure%20raw%20honey."
+              href="https://api.whatsapp.com/send?phone=923240917740&text=Hi%20Jungle%20Gold!%20I%20want%20to%20order%20pure%20raw%20honey."
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMenuOpen(false)}
-              className="w-full py-3 rounded-xl bg-green-600 hover:bg-green-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-green-950/40 transition-all"
+              className="w-full min-h-[48px] py-3 rounded-xl bg-green-700 hover:bg-green-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-green-950/40 transition-all"
             >
               <span>💬 Order via WhatsApp</span>
             </a>

@@ -134,7 +134,7 @@ export default function HoneyInPakistanGuide({ products }: { products?: Product[
             </div>
             <a
               href="#products"
-              className="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 text-stone-950 font-black px-5 py-2.5 rounded-full text-xs sm:text-sm shadow-md transition-all whitespace-nowrap"
+              className="min-h-[48px] inline-flex items-center justify-center bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 text-stone-950 font-black px-5 py-3 rounded-full text-xs sm:text-sm shadow-md transition-all whitespace-nowrap"
             >
               Order Online (COD) →
             </a>
@@ -144,13 +144,13 @@ export default function HoneyInPakistanGuide({ products }: { products?: Product[
             <table className="w-full text-left text-xs sm:text-sm text-cream/80 border-collapse min-w-[520px]">
               <thead>
                 <tr className="border-b border-gold/20 text-gold font-serif text-xs uppercase tracking-wider">
-                  <th className="py-3 px-3">Honey Variety</th>
-                  <th className="py-3 px-3">Origin</th>
-                  <th className="py-3 px-3 text-center">125g</th>
-                  <th className="py-3 px-3 text-center">250g</th>
-                  <th className="py-3 px-3 text-center">500g</th>
-                  <th className="py-3 px-3 text-center">1kg</th>
-                  <th className="py-3 px-3">Certification</th>
+                  <th scope="col" className="py-3 px-3">Honey Variety</th>
+                  <th scope="col" className="py-3 px-3">Origin</th>
+                  <th scope="col" className="py-3 px-3 text-center">125g</th>
+                  <th scope="col" className="py-3 px-3 text-center">250g</th>
+                  <th scope="col" className="py-3 px-3 text-center">500g</th>
+                  <th scope="col" className="py-3 px-3 text-center">1kg</th>
+                  <th scope="col" className="py-3 px-3">Certification</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5 font-sans">

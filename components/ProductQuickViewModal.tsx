@@ -164,7 +164,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                       <SafeImage
                         src={img}
                         fallbackSrc="/products.jpg"
-                        alt="thumbnail"
+                        alt={`${product.title} view ${idx + 1}`}
                         fill
                         quality={65}
                         sizes="64px"
@@ -289,9 +289,9 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                   onClick={handleAddToCart}
                   disabled={!currentVariant || !inStock}
                   className={`w-full py-4 rounded-xl font-black flex items-center justify-center gap-2.5 text-base transition-all cursor-pointer shadow-xl ${
-                    inStock
+                      inStock
                       ? added
-                        ? "bg-green-600 text-white scale-95"
+                        ? "bg-green-700 text-white scale-95"
                         : "bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:via-yellow-300 hover:to-amber-400 text-stone-950 shadow-amber-500/40 border border-yellow-200/80 hover:scale-[1.02] active:scale-[0.98]"
                       : "bg-white/10 text-cream/30 cursor-not-allowed"
                   }`}
@@ -310,7 +310,7 @@ export default function ProductQuickViewModal({ product, onClose }: ProductQuick
                 {/* Instant 1-Tap WhatsApp Order */}
                 <button
                   onClick={handleDirectWhatsApp}
-                  className="w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 bg-green-600 hover:bg-green-500 text-white text-sm transition-all hover:scale-[1.01] shadow-md shadow-green-950/40"
+                  className="w-full min-h-[48px] py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 bg-green-700 hover:bg-green-600 text-white text-sm transition-all hover:scale-[1.01] shadow-md shadow-green-950/40"
                 >
                   <MessageCircle size={18} />
                   Instant Order via WhatsApp (Cash on Delivery)

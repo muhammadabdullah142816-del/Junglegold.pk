@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SafeImage from "@/components/SafeImage";
 import { fetchLegacyMilestones } from "@/lib/api";
 import type { LegacyMilestone } from "@/types/database";
 
@@ -86,15 +87,18 @@ export default function LegacyPage() {
                       </div>
 
                       {/* Image */}
-                      <div className="flex-1">
+                      <div className="flex-1 w-full">
                         {milestone.image_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={milestone.image_url}
-                            alt={`Jungle Gold Legacy Milestone - ${milestone.title}`}
-                            loading="lazy"
-                            className="w-full h-64 object-cover rounded-2xl border border-gold/20 shadow-lg"
-                          />
+                          <div className="relative w-full h-64 rounded-2xl overflow-hidden border border-gold/20 shadow-lg">
+                            <SafeImage
+                              src={milestone.image_url}
+                              fallbackSrc="/harvest.jpg"
+                              alt={`Jungle Gold Legacy Milestone - ${milestone.title}`}
+                              fill
+                              sizes="(max-width: 768px) 100vw, 45vw"
+                              className="object-cover"
+                            />
+                          </div>
                         ) : (
                           <div className="w-full h-64 rounded-2xl bg-white/5 border border-gold/10 flex items-center justify-center">
                             <span className="text-cream/20 text-sm">No image</span>

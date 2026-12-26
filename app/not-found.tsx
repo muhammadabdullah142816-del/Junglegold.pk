@@ -5,7 +5,7 @@ export default function NotFound() {
     <div className="min-h-screen bg-forest flex flex-col items-center justify-center text-center p-6 font-sans">
       <div className="glass-card max-w-md p-8 rounded-2xl border border-gold/20 shadow-2xl">
         <span className="text-gold font-serif text-6xl font-bold block mb-2">404</span>
-        <h2 className="font-serif text-2xl font-bold text-cream mb-3">Page Not Found</h2>
+        <h1 className="font-serif text-2xl font-bold text-cream mb-3">Page Not Found</h1>
         <p className="text-cream/70 text-sm mb-6 leading-relaxed">
           The page you are looking for does not exist or has been moved.
         </p>
